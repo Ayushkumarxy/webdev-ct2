@@ -560,9 +560,13 @@ function Answer({ q, numbered = false }: { q: CT2Q; numbered?: boolean }) {
       {q.blocks.map((b, i) => {
         if (b.t === "h") {
           hIndex += 1;
+          // headings that already carry their own number (1. JSON, 2. REST) are left alone
+          const selfNumbered = /^\d+[.)]\s/.test(b.s);
           return (
             <h4 key={i} id={numbered ? `sec-${q.id}-${hIndex - 1}` : undefined} className="scroll-mt-24">
-              {numbered && <span className="mr-2 font-mono text-[11px] font-bold text-pen/70">{String(hIndex).padStart(2, "0")}</span>}
+              {numbered && !selfNumbered && (
+                <span className="mr-2 font-mono text-[11px] font-bold text-pen/70">{String(hIndex).padStart(2, "0")}</span>
+              )}
               {b.s}
             </h4>
           );
