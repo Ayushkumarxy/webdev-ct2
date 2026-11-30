@@ -106,7 +106,7 @@ export default function Pomodoro() {
                 Reset
               </button>
             </div>
-            <p className="mt-2.5 text-[11px] leading-relaxed text-ink-faint">25 min sirf padhai, phone door. Break mein pani piyo aur aankhein band karo.</p>
+            <p className="mt-2.5 text-[11px] leading-relaxed text-ink-faint">25 minutes of focused work, phone out of reach. In the break, stand up and look away from the screen.</p>
           </div>
         </>
       )}

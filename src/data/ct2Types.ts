@@ -12,15 +12,17 @@ export interface CT2Q {
   unit: 3 | 4;
   /** question, as printed in the question bank */
   q: string;
+  /** one-paragraph definition, used for the quick recap */
+  gist: string;
   /** important terms that should appear in a written answer */
   keys: string[];
   blocks: CT2Block[];
 }
 
 export const SECTION_META: Record<1 | 4 | 10, { label: string; hint: string; time: string }> = {
-  1: { label: "1 mark", hint: "1–2 lines + ek example", time: "1 min" },
-  4: { label: "4 marks", hint: "Definition → 4–5 points → example → table", time: "6 min" },
-  10: { label: "10 marks", hint: "Aim → Program → Explanation → Output → Conclusion", time: "18 min" },
+  1: { label: "1 mark", hint: "A definition and one example · about a minute to write", time: "1 min" },
+  4: { label: "4 marks", hint: "Definition, four or five points, an example or a comparison table", time: "6 min" },
+  10: { label: "10 marks", hint: "Aim, program, explanation of the code, expected output and a conclusion", time: "18 min" },
 };
 
 export function outlineOf(q: CT2Q): string[] {

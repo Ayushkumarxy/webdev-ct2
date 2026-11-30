@@ -14,9 +14,9 @@ export function statusOf(box: number): "new" | "half" | "solid" {
 }
 
 export const STATUS_TEXT: Record<"new" | "half" | "solid", string> = {
-  new: "naya",
-  half: "aadha",
-  solid: "pakka",
+  new: "New",
+  half: "In progress",
+  solid: "Mastered",
 };
 
 export function dueQuestions(s: AppState, list: CT2Q[] = ct2Questions, now = Date.now()): CT2Q[] {

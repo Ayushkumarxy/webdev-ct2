@@ -15,14 +15,6 @@ function toLocalInput(ts: number) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-function greeting(h: number) {
-  if (h < 5) return "Raat ka waqt";
-  if (h < 12) return "Subah";
-  if (h < 17) return "Dopahar";
-  if (h < 21) return "Shaam";
-  return "Raat";
-}
-
 export default function Home({ go }: { go: (n: Nav) => void }) {
   const s = useStore();
   const [now, setNow] = useState(Date.now());
@@ -40,8 +32,8 @@ export default function Home({ go }: { go: (n: Nav) => void }) {
   const ss = Math.floor((Math.max(0, diff) % 60000) / 1000);
 
   const due = dueQuestions(s).length;
-  const started = Object.values(s.ct2).some((c) => c.seen > 0);
   const packed = packedCount(s);
+  const studied = Object.values(s.ct2).filter((c) => c.seen > 0).length;
   const lvl = levelFor(s.xp);
   const cardsDue = flashcards.filter((c) => !s.cards[c.id] || s.cards[c.id].due <= now).length;
   const mastered = flashcards.filter((c) => (s.cards[c.id]?.box ?? 0) >= 4).length;
@@ -49,20 +41,20 @@ export default function Home({ go }: { go: (n: Nav) => void }) {
 
   const plan: { t: string; d: string; nav: Nav; tag: string }[] = [
     {
-      t: !started ? "1-mark answers padho" : due > 0 ? `${Math.min(due, 12)} due questions — recall` : "Naya section kholo",
-      d: !started ? "Pehle 1-mark ke 10 answers padho — 10 minute mein ho jayenge." : "Bina dekhe answer bolo, phir model answer se milaao.",
-      nav: due > 0 ? { tab: "ct2", ct2: { queue: true } } : { tab: "ct2", ct2: { marks: nextSection } },
+      t: studied === 0 ? "Read the one-mark answers" : due > 0 ? `Recall ${Math.min(due, 12)} due questions` : "Open the next section",
+      d: studied === 0 ? "Ten answers take about ten minutes and cover the whole section." : "Answer from memory first, then compare with the model answer.",
+      nav: studied === 0 ? { tab: "ct2", ct2: { marks: 1 } } : due > 0 ? { tab: "ct2", ct2: { queue: true } } : { tab: "ct2", ct2: { marks: nextSection } },
       tag: "25 min",
     },
     {
-      t: "Do answer likh ke check karo",
-      d: "Keyword coverage se pata chalega kya chhoot raha hai.",
+      t: "Write two answers from memory",
+      d: "Key-term coverage shows exactly what you left out.",
       nav: { tab: "ct2", ct2: { marks: 4 } },
       tag: "15 min",
     },
     {
-      t: cardsDue > 0 ? `${Math.min(cardsDue, 25)} flashcards revise` : "Cheat sheet ek baar padho",
-      d: cardsDue > 0 ? "Spaced repetition — jo bhool gaye wo pehle aayenge." : "Sone se pehle sirf table aur formulas.",
+      t: cardsDue > 0 ? `Revise ${Math.min(cardsDue, 25)} flashcards` : "Read the cheat sheet once",
+      d: cardsDue > 0 ? "Spaced repetition keeps old topics from slipping." : "Tables and definitions, right before you sleep.",
       nav: cardsDue > 0 ? { tab: "cards" } : { tab: "tricks" },
       tag: "10 min",
     },
@@ -70,19 +62,16 @@ export default function Home({ go }: { go: (n: Nav) => void }) {
 
   return (
     <div className="rise space-y-4">
-      {/* top */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="eyebrow">
-            {greeting(new Date(now).getHours())} · {new Date(now).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short" })}
+            {new Date(now).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })} · BCA Semester I
           </div>
-          <h1 className="mt-1 font-serif text-[27px] font-bold leading-tight tracking-tight sm:text-[34px]">
-            Aaj thoda <span className="mark">yaad</span> kar lein?
-          </h1>
-          <p className="mt-1 text-[13.5px] text-ink-soft">
-            {started
-              ? `CT-2 ke 60 questions mein se ${packed} pakke hain, ${due} abhi revise karne layak.`
-              : "CT-2 ke 60 solved questions taiyaar hain — pehle 1-mark section, phir 4 aur 10."}
+          <h1 className="mt-1 font-serif text-[28px] font-bold leading-tight tracking-tight sm:text-[34px]">Today&apos;s revision</h1>
+          <p className="mt-1 max-w-xl text-[13.5px] leading-relaxed text-ink-soft">
+            {studied === 0
+              ? "60 solved CT-2 questions across Units 3 and 4 — start with the one-mark section and build up."
+              : `${studied} of 60 questions studied, ${packed} mastered. ${due} are due for revision today.`}
           </p>
         </div>
 
@@ -97,7 +86,7 @@ export default function Home({ go }: { go: (n: Nav) => void }) {
             <div className="font-serif text-[16px] font-bold">All the best</div>
           )}
           <button onClick={() => setEditing((v) => !v)} className="text-[10.5px] text-ink-faint underline decoration-dotted">
-            time badlo
+            change time
           </button>
           {editing && (
             <input
@@ -110,34 +99,33 @@ export default function Home({ go }: { go: (n: Nav) => void }) {
         </div>
       </div>
 
-      {/* primary */}
       <div className="card overflow-hidden">
         <div className="grid sm:grid-cols-[1.4fr_1fr]">
           <div className="p-4 sm:p-5">
-            <div className="eyebrow">Sabse pehle</div>
+            <div className="eyebrow">Next up</div>
             <h2 className="mt-1 font-serif text-[21px] font-bold leading-tight">
-              {!started ? "Pehle 1-mark section kholo" : due > 0 ? "Revision queue shuru karo" : "Sab due clear hai — naya section kholo"}
+              {studied === 0 ? "Begin with section I" : due > 0 ? "Continue the revision queue" : "Nothing is due — open a new section"}
             </h2>
             <p className="mt-1.5 max-w-md text-[13px] leading-relaxed text-ink-soft">
-              Active recall: pehle khud answer socho, phir model answer kholo. Padhne se zyada faayda khud ko test karne mein hai.
+              Active recall beats re-reading: answer the question from memory, then compare. The queue always puts the weakest answers first.
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button
-                onClick={() => go({ tab: "ct2", ct2: !started ? { marks: 1 } : due > 0 ? { queue: true } : { marks: nextSection } })}
+                onClick={() => go({ tab: "ct2", ct2: studied === 0 ? { marks: 1 } : due > 0 ? { queue: true } : { marks: nextSection } })}
                 className="rounded-[10px] bg-ink px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#2a3548] active:scale-[0.99]"
               >
-                {!started ? "1-mark questions se shuru karo" : due > 0 ? `Revision shuru karo (${due})` : "Question bank kholo"} →
+                {studied === 0 ? "Open the question bank" : due > 0 ? `Start revision (${due})` : "Open next section"} →
               </button>
               <button
                 onClick={() => go({ tab: "ct2" })}
                 className="rounded-[10px] border border-rule-strong bg-card px-3.5 py-2.5 text-[13px] font-semibold text-ink-soft hover:bg-[#fbf7ee]"
               >
-                Poore 60 questions
+                All 60 questions
               </button>
             </div>
           </div>
           <div className="border-t border-rule bg-[#fbf7ee] p-4 sm:border-l sm:border-t-0">
-            <div className="eyebrow">Section wise</div>
+            <div className="eyebrow">By section</div>
             <div className="mt-2 space-y-2.5">
               {([1, 4, 10] as const).map((m) => {
                 const list = inSection(m);
@@ -148,7 +136,9 @@ export default function Home({ go }: { go: (n: Nav) => void }) {
                       <span className="font-semibold">
                         {m} mark <span className="font-normal text-ink-faint">({list.length})</span>
                       </span>
-                      <span className="font-mono text-[11px] text-ink-faint tabular">{d}/{list.length}</span>
+                      <span className="font-mono text-[11px] text-ink-faint tabular">
+                        {d}/{list.length}
+                      </span>
                     </div>
                     <Bar value={(d / list.length) * 100} className="mt-1" color={m === 1 ? "var(--color-pen)" : m === 4 ? "#0f766e" : "#b45309"} />
                   </button>
@@ -159,15 +149,14 @@ export default function Home({ go }: { go: (n: Nav) => void }) {
         </div>
       </div>
 
-      {/* plan */}
       <div className="card p-4 sm:p-5">
         <div className="mb-3 flex items-baseline justify-between">
-          <h2 className="font-serif text-[18px] font-bold">Aaj ka plan</h2>
-          <span className="text-[11.5px] text-ink-faint">~50 min · Pomodoro use karo</span>
+          <h2 className="font-serif text-[18px] font-bold">Today&apos;s plan</h2>
+          <span className="text-[11.5px] text-ink-faint">about 50 minutes</span>
         </div>
         <div className="divide-y divide-rule">
           {plan.map((p, i) => (
-            <button key={i} onClick={() => go(p.nav)} className="flex w-full items-start gap-3 py-2.5 text-left group">
+            <button key={i} onClick={() => go(p.nav)} className="group flex w-full items-start gap-3 py-2.5 text-left">
               <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-rule-strong text-[10.5px] font-bold text-ink-faint">
                 {i + 1}
               </span>
@@ -181,13 +170,12 @@ export default function Home({ go }: { go: (n: Nav) => void }) {
         </div>
       </div>
 
-      {/* quick links */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { t: "Padho", d: `${topics.filter((x) => s.done[x.id]).length}/${topics.length} topics`, nav: { tab: "learn" as const } },
-          { t: "Flashcards", d: `${cardsDue} due · ${mastered} pakke`, nav: { tab: "cards" as const } },
-          { t: "Quiz", d: `best ${s.quizBest}% · ${quiz.length} Qs`, nav: { tab: "quiz" as const } },
-          { t: "Lab", d: "haath se try karo", nav: { tab: "lab" as const } },
+          { t: "Topics", d: `${topics.filter((x) => s.done[x.id]).length}/${topics.length} studied`, nav: { tab: "learn" as const } },
+          { t: "Flashcards", d: `${cardsDue} due · ${mastered} mastered`, nav: { tab: "cards" as const } },
+          { t: "Quiz", d: `best ${s.quizBest}% · ${quiz.length} questions`, nav: { tab: "quiz" as const } },
+          { t: "Lab", d: "interactive examples", nav: { tab: "lab" as const } },
         ].map((a) => (
           <button key={a.t} onClick={() => go(a.nav)} className="card p-3.5 text-left transition hover:-translate-y-0.5 hover:bg-[#fbf7ee]">
             <div className="font-serif text-[15px] font-bold">{a.t}</div>
@@ -196,11 +184,10 @@ export default function Home({ go }: { go: (n: Nav) => void }) {
         ))}
       </div>
 
-      {/* stats */}
       <div className="card grid grid-cols-2 divide-rule sm:grid-cols-4 sm:divide-x">
         {[
-          [s.days.length, "study din"],
-          [s.pomodoros, "pomodoro"],
+          [s.days.length, "study days"],
+          [s.pomodoros, "pomodoros"],
           [`${s.xp}`, "XP"],
           [`${lvl.name}`, "level"],
         ].map(([v, l], i) => (
@@ -213,10 +200,10 @@ export default function Home({ go }: { go: (n: Nav) => void }) {
 
       <div className="pb-2 text-center">
         <button
-          onClick={() => confirm("Saara progress delete ho jayega. Pakka?") && resetAll()}
+          onClick={() => confirm("This deletes all saved progress. Continue?") && resetAll()}
           className="text-[11px] text-ink-faint underline decoration-dotted hover:text-ink-soft"
         >
-          progress reset karo
+          reset progress
         </button>
       </div>
     </div>

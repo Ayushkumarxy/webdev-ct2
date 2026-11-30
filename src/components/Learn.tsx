@@ -21,13 +21,13 @@ function TopicList({ go }: { go: (n: Nav) => void }) {
     <div className="rise">
       <div className="eyebrow">Syllabus, topic by topic</div>
       <div className="flex flex-wrap items-end justify-between gap-2">
-        <h2 className="font-serif text-[26px] font-bold leading-tight">Padho</h2>
+        <h2 className="font-serif text-[26px] font-bold leading-tight">Topics</h2>
         <span className="text-[12px] text-ink-faint">
-          {doneCount}/{topics.length} topics padhe
+          {doneCount}/{topics.length} topics studied
         </span>
       </div>
       <p className="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-ink-soft">
-        Har topic 5–7 points mein — pehle samjho, code dekho, trick yaad karo, phir exam wala answer. Question bank alag tab mein hai.
+        Every topic is written as five to seven points: understand it, read the code, remember the hook, then rehearse the exam answer. Full model answers are in the question bank.
       </p>
 
       <div className="mt-4 flex flex-wrap gap-1.5">
@@ -40,7 +40,7 @@ function TopicList({ go }: { go: (n: Nav) => void }) {
               unit === u ? "border-ink bg-ink text-white" : "border-rule bg-card text-ink-soft hover:bg-[#fbf7ee]"
             )}
           >
-            {u === 0 ? "Sab" : UNIT_META[u].short}
+            {u === 0 ? "All" : UNIT_META[u].short}
           </button>
         ))}
         <button
@@ -50,7 +50,7 @@ function TopicList({ go }: { go: (n: Nav) => void }) {
             hotOnly ? "border-[#e0b1ab] bg-[#fdf1ef] text-stamp" : "border-rule bg-card text-ink-soft hover:bg-[#fbf7ee]"
           )}
         >
-          Sirf highlighted
+          Highlighted only
         </button>
       </div>
 
@@ -69,7 +69,7 @@ function TopicList({ go }: { go: (n: Nav) => void }) {
               </div>
               <h3 className="mt-1.5 font-serif text-[15.5px] font-bold leading-snug">{t.title}</h3>
               <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-ink-soft">{t.hook}</p>
-              {w !== undefined && <div className="mt-2 text-[11px] text-ink-faint">likha: {w}%</div>}
+              {w !== undefined && <div className="mt-2 text-[11px] text-ink-faint">written: {w}%</div>}
             </button>
           );
         })}
@@ -102,13 +102,13 @@ function TopicDetail({ id, go }: { id: string; go: (n: Nav) => void }) {
   return (
     <div className="rise">
       <button onClick={() => go({ tab: "learn" })} className="mb-3 text-[12.5px] font-semibold text-ink-soft hover:text-ink">
-        ← Saare topics
+        ← All topics
       </button>
 
       <div className="card card-rule p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2 text-[11px] text-ink-faint">
           <span>{m.name}</span>
-          {t.hot && <span className="rounded bg-[#fdf1ef] px-1.5 py-0.5 font-semibold text-stamp">syllabus mein highlighted</span>}
+          {t.hot && <span className="rounded bg-[#fdf1ef] px-1.5 py-0.5 font-semibold text-stamp">highlighted in the syllabus</span>}
         </div>
         <h1 className="mt-1.5 font-serif text-[23px] font-bold leading-tight sm:text-[27px]">{t.title}</h1>
         <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-soft">{t.hook}</p>
@@ -116,7 +116,7 @@ function TopicDetail({ id, go }: { id: string; go: (n: Nav) => void }) {
 
       <Card className="mt-3">
         <div className="mb-2.5 flex items-center justify-between gap-2">
-          <h3 className="font-serif text-[16px] font-bold">1. Samjho</h3>
+          <h3 className="font-serif text-[16px] font-bold">1. Understand</h3>
           <button
             onClick={() => {
               setRecall((v) => !v);
@@ -132,7 +132,7 @@ function TopicDetail({ id, go }: { id: string; go: (n: Nav) => void }) {
         </div>
         {recall && (
           <p className="mb-2.5 rounded-[8px] bg-[#f7f2e6] p-2 text-[11.5px] text-ink-soft">
-            Pehle dimaag mein bolo ki is point mein kya hoga, phir tap karke check karo.
+            Say the point out loud before you tap it. Reading it again is not recall — producing it is.
           </p>
         )}
         <ol className="space-y-1.5">
@@ -156,28 +156,28 @@ function TopicDetail({ id, go }: { id: string; go: (n: Nav) => void }) {
 
       {t.code && (
         <Card className="mt-3">
-          <h3 className="mb-2 font-serif text-[16px] font-bold">2. Code dekho</h3>
+          <h3 className="mb-2 font-serif text-[16px] font-bold">2. Read the code</h3>
           <CodeBlock code={t.code.src} lang={t.code.lang} />
           <button onClick={() => go({ tab: "lab" })} className="mt-2.5 text-[12.5px] font-semibold text-pen hover:underline">
-            Lab mein khud chalao →
+            Open it in the lab →
           </button>
         </Card>
       )}
 
       <div className="mt-3 rounded-[14px] border border-[#e6d3a3] bg-[#fdf7e6] p-4">
-        <h3 className="font-serif text-[16px] font-bold text-[#6b4a00]">3. Yaad rakhne ki trick</h3>
+        <h3 className="font-serif text-[16px] font-bold text-[#6b4a00]">3. Memory hook</h3>
         <div className="mt-1.5 text-[10.5px] font-bold uppercase tracking-[0.13em] text-[#8a6a1f]">{t.mnemonic.title}</div>
         <p className="mt-1 font-serif text-[17px] font-bold leading-snug text-ink">“{t.mnemonic.line}”</p>
         <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#6b5a30]">{t.mnemonic.decode}</p>
-        <p className="mt-2 text-[11.5px] text-[#8a6a1f]">Is line ko 3 baar bolo aur ek funny picture banao — jitni ajeeb picture, utna pakka yaad.</p>
+        <p className="mt-2 text-[11.5px] text-[#8a6a1f]">Say the line three times and attach one vivid image to it. The stranger the image, the longer it stays.</p>
       </div>
 
       <Card className="mt-3">
-        <h3 className="font-serif text-[16px] font-bold">4. Exam mein aise likho</h3>
+        <h3 className="font-serif text-[16px] font-bold">4. How to write it in the exam</h3>
         <p className="mt-1.5 text-[13px] font-medium text-ink">{t.exam.q}</p>
         {!showExam ? (
           <button onClick={() => setShowExam(true)} className="mt-2.5 w-full rounded-[10px] border border-dashed border-rule-strong py-2.5 text-[12.5px] font-medium text-ink-soft hover:bg-[#fbf7ee]">
-            Pehle khud answer socho, phir yahan tap karo
+            Write your points first, then tap to compare
           </button>
         ) : (
           <ul className="pop mt-2.5 space-y-1.5 text-[13px]">
@@ -190,7 +190,7 @@ function TopicDetail({ id, go }: { id: string; go: (n: Nav) => void }) {
           </ul>
         )}
         <button onClick={() => go({ tab: "ct2" })} className="mt-2.5 text-[12px] font-semibold text-pen hover:underline">
-          CT-2 question bank mein poore model answers dekho →
+          See the full model answers in the question bank →
         </button>
       </Card>
 
@@ -213,7 +213,7 @@ function TopicDetail({ id, go }: { id: string; go: (n: Nav) => void }) {
           s.done[id] ? "border border-[#9ecfb8] bg-[#eef8f2] text-leaf" : "bg-ink text-white hover:bg-[#2a3548]"
         )}
       >
-        {s.done[id] ? "✓ Padh liya (undo ke liye tap)" : "Mujhe ye samajh aa gaya (+20 XP)"}
+        {s.done[id] ? "✓ Studied (tap to undo)" : "Mark as studied (+20 XP)"}
       </button>
 
       <div className="mt-3 flex justify-between gap-2 text-[12.5px]">

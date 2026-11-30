@@ -17,7 +17,7 @@ export function BoxModelLab() {
   return (
     <LabShell
       title="📦 Box Model"
-      desc="Sliders hilao aur dekho: content, padding, border, margin kaise judte hain. box-sizing badal ke total width ka farak dekho."
+      desc="Move the sliders to see how content, padding, border and margin add up. Toggle box-sizing and watch the total width change."
       controls={
         <>
           <Slider label="width" value={w} min={80} max={240} onChange={setW} />
@@ -71,7 +71,7 @@ export function FlexLab() {
   return (
     <LabShell
       title="💪 Flexbox Playground"
-      desc="Yaad rakho: JAM + AC → Justify = Main axis, Align = Cross axis. direction = column karke dekho kya hota hai!"
+      desc="Justify controls the main axis, align controls the cross axis. Switch direction to column and watch them swap."
       controls={
         <>
           <Seg label="flex-direction" value={dir} options={["row", "row-reverse", "column", "column-reverse"] as const} onChange={setDir} />
@@ -123,7 +123,7 @@ export function GridLab() {
   return (
     <LabShell
       title="🔲 CSS Grid Playground"
-      desc="Grid = graph paper (2-D). fr = bachi hui jagah ka hissa. Pehle item ko span 2 karke dekho."
+      desc="Grid is a two-dimensional graph sheet and fr is a share of the free space. Give the first item span 2 and see what happens."
       controls={
         <>
           <Seg label="grid-template-columns" value={cols as (typeof opts)[number]} options={opts} onChange={setCols} />
@@ -182,7 +182,7 @@ export function UnitsLab() {
   return (
     <LabShell
       title="📏 CSS Units: px, %, em, rem, vw, vh"
-      desc="Root aur parent ka font-size badlo — dekho rem sirf root se, em sirf parent se badalta hai. Browser window resize karo, vw/vh live badlenge!"
+      desc="Change the root and parent font sizes: rem follows the root only, em follows the parent. Resize the window to see vw and vh react."
       controls={
         <>
           <Slider label="html (root) font-size" value={root} min={10} max={28} onChange={setRoot} />
@@ -194,7 +194,7 @@ export function UnitsLab() {
 .parent  { font-size: ${parent}px; }
 .a { font-size: 2rem; }  /* ${root * 2}px  */
 .b { font-size: 2em;  }  /* ${parent * 2}px */
-.c { width: 50%; }       /* parent ka 50% */
+.c { width: 50%; }       /* half parent   */
 .d { width: 10vw; }      /* ${Math.round(vw * 0.1)}px */`}
     >
       <div className="space-y-2">
@@ -209,7 +209,7 @@ export function UnitsLab() {
         ))}
       </div>
       <div className="mt-4 rounded-xl bg-white/5 p-3">
-        <div className="mb-2 text-[11px] font-bold text-indigo-300">em COMPOUND hota hai (nested 1.5em):</div>
+        <div className="mb-2 text-[11px] font-bold text-indigo-300">em compounds when nested (1.5em):</div>
         <div style={{ fontSize: parent }} className="rounded bg-sky-500/20 p-1">
           parent {parent}px
           <div style={{ fontSize: "1.5em" }} className="rounded bg-sky-500/20 p-1">
@@ -221,7 +221,7 @@ export function UnitsLab() {
         </div>
       </div>
       <div className="mt-3">
-        <div className="mb-1 text-[11px] text-slate-400">% = parent ke hisaab se:</div>
+        <div className="mb-1 text-[11px] text-slate-400">% of the parent:</div>
         <div className="rounded bg-white/10 p-1">
           <div className="rounded bg-emerald-500/70 px-2 py-1 text-xs font-bold" style={{ width: "50%" }}>
             width: 50%
@@ -248,7 +248,7 @@ export function TransitionLab() {
   return (
     <LabShell
       title="✨ Transition & Transform"
-      desc="Box par mouse le jao (ya tap karo). transition = smooth badlav; transform = translate/rotate/scale/skew. P-D-T-D yaad hai?"
+      desc="Hover or tap the box. transition smooths the change; transform does the moving (translate, rotate, scale, skew)."
       controls={
         <>
           <Slider label="duration" value={dur} min={0.1} max={3} step={0.1} unit="s" onChange={setDur} />
@@ -299,7 +299,7 @@ export function ZIndexLab() {
   return (
     <LabShell
       title="🥞 z-index & overflow"
-      desc="Static position par z-index ka koi asar nahi! 'relative' karo aur numbers badlo. Neeche overflow ki 4 values try karo."
+      desc="z-index has no effect on static elements. Set position to relative, then change the numbers and try the overflow values."
       controls={
         <>
           <Seg label="position" value={pos} options={["static", "relative"] as const} onChange={setPos} />
@@ -326,13 +326,13 @@ export function ZIndexLab() {
         ))}
       </div>
       <div className="mt-2 text-[11px] text-slate-400">
-        Ye overlap — {pos === "static" ? "static: z-index ignore, DOM order (C sabse upar)." : "relative: bada z-index upar."}
+        This overlap — {pos === "static" ? "static: z-index is ignored, DOM order decides (C sits on top)." : "relative: the bigger z-index wins."}
       </div>
       <div className="mt-4">
         <div className="mb-1 text-[11px] font-bold text-indigo-300">overflow: {ov}</div>
         <div className="h-24 w-48 rounded-lg border-2 border-dashed border-amber-400 p-1 text-xs" style={{ overflow: ov }}>
           <div className="h-40 w-64 rounded bg-gradient-to-br from-amber-500/70 to-pink-500/70 p-2 font-semibold">
-            Main box se bada content hun! 🙈 Visible = bahar nikalta, hidden = kat jata, scroll/auto = scrollbar.
+            Content larger than its box. Visible spills out, hidden clips, scroll and auto add scrollbars.
           </div>
         </div>
       </div>
@@ -351,7 +351,7 @@ export function ResponsiveLab() {
   return (
     <LabShell
       title="📱 Responsive & Mobile-First"
-      desc="Frame ki width badlo — layout apne aap badlega. Niche code dekho: mobile-first mein MIN-width, desktop-first mein MAX-width."
+      desc="Change the frame width and the layout adapts. Note the code below: mobile-first uses min-width, desktop-first uses max-width."
       controls={
         <>
           <Slider label="viewport width" value={width} min={280} max={1100} step={10} onChange={setWidth} />

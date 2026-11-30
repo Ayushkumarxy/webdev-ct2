@@ -12,13 +12,13 @@ import { useStore } from "./store";
 import { cn } from "./utils/cn";
 
 const TABS: { id: Tab; label: string; short: string }[] = [
-  { id: "home", label: "Aaj", short: "Aaj" },
+  { id: "home", label: "Today", short: "Today" },
   { id: "ct2", label: "Question bank", short: "Q-Bank" },
-  { id: "learn", label: "Padho", short: "Padho" },
+  { id: "learn", label: "Topics", short: "Topics" },
   { id: "cards", label: "Flashcards", short: "Cards" },
   { id: "quiz", label: "Quiz", short: "Quiz" },
   { id: "lab", label: "Lab", short: "Lab" },
-  { id: "tricks", label: "Cheat sheet", short: "Tricks" },
+  { id: "tricks", label: "Cheat sheet", short: "Sheet" },
 ];
 
 export default function App() {

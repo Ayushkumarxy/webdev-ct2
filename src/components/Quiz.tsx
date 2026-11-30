@@ -70,26 +70,26 @@ export default function Quiz({ topicId, go }: { topicId?: string; go: (n: Nav) =
     const wrongQs = quiz.filter((q) => s.wrong.includes(q.id));
     return (
       <div className="rise">
-        <div className="eyebrow">Khud ko test karo</div>
+        <div className="eyebrow">Test yourself</div>
         <h2 className="font-serif text-[26px] font-bold leading-tight">Quiz</h2>
         <p className="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-ink-soft">
-          Testing effect: padhne se zyada faayda khud ko test karne mein hai. Galti karna hi seekhna hai — isliye yahan negative marking nahi hai.
+          Recalling an answer under pressure builds stronger memory than reading it again. Mistakes cost nothing here — there is no negative marking.
         </p>
 
         <div className="mt-4 space-y-2.5">
           {topicId && (
             <Opt
-              title={`Is topic ka quiz — ${topicById(topicId).title}`}
+              title={`Quiz on this topic — ${topicById(topicId).title}`}
               sub={`${quiz.filter((q) => q.t === topicId).length} questions`}
               onClick={() => begin(shuffle(quiz.filter((q) => q.t === topicId)), "Topic quiz")}
               disabled={!quiz.some((q) => q.t === topicId)}
             />
           )}
-          <Opt title="Mixed quiz — 10 questions" sub="Sab units ka mix, real exam jaisa" onClick={() => begin(shuffle(quiz).slice(0, 10), "Mixed 10")} />
-          <Opt title={`Marathon — poore ${quiz.length} questions`} sub="Poora revision, ek baithak mein" onClick={() => begin(shuffle(quiz), "Marathon")} />
+          <Opt title="Mixed quiz — 10 questions" sub="All four units, closest to the real paper" onClick={() => begin(shuffle(quiz).slice(0, 10), "Mixed 10")} />
+          <Opt title={`Full set — all ${quiz.length} questions`} sub="One sitting, complete coverage" onClick={() => begin(shuffle(quiz), "Full set")} />
           <Opt
-            title="Meri galtiyan"
-            sub={wrongQs.length ? `${wrongQs.length} questions jo pehle galat hue` : "Abhi koi galti nahi — pehle quiz do"}
+            title="My mistakes"
+            sub={wrongQs.length ? `${wrongQs.length} questions answered wrong earlier` : "No mistakes yet — take a quiz first"}
             onClick={() => begin(shuffle(wrongQs), "Weak spots")}
             disabled={!wrongQs.length}
           />
@@ -135,7 +135,7 @@ export default function Quiz({ topicId, go }: { topicId?: string; go: (n: Nav) =
             {score}<span className="text-ink-faint">/{qs.length}</span>
           </div>
           <p className="mt-2 text-[13.5px] text-ink-soft">
-            {pct >= 80 ? "Zabardast — exam mein toppers wali baat." : pct >= 50 ? "Achha hai. Ab weak topics ek baar aur dekh lo." : "Koi baat nahi — galtiyan hi best teacher hain. Neeche dekho kahan atka."}
+            {pct >= 80 ? "Strong. This is exam-ready accuracy." : pct >= 50 ? "Reasonable. Revisit the weak topics listed below." : "Not there yet — the review below shows exactly what to fix."}
           </p>
           <p className="mt-1 font-mono text-[11.5px] text-ink-faint">
             {pct}% · {Math.floor(secs / 60)}m {secs % 60}s · +{score * 5} XP
@@ -144,7 +144,7 @@ export default function Quiz({ topicId, go }: { topicId?: string; go: (n: Nav) =
 
         {weak.length > 0 && (
           <Card className="mt-4">
-            <h3 className="font-serif text-[16px] font-bold">Inhe dobara padho</h3>
+            <h3 className="font-serif text-[16px] font-bold">Revise these topics</h3>
             <div className="mt-2 divide-y divide-rule">
               {weak.map((w) => (
                 <button key={w} onClick={() => go({ tab: "learn", topicId: w })} className="flex w-full items-center justify-between gap-3 py-2 text-left text-[13px] hover:text-pen">
@@ -164,7 +164,7 @@ export default function Quiz({ topicId, go }: { topicId?: string; go: (n: Nav) =
                 <div className="font-medium">
                   {a.ok ? "✓" : "✗"} {a.q.q}
                 </div>
-                {!a.ok && <div className="mt-1 text-[12px] text-leaf">Sahi: {a.q.options[a.q.answer]}</div>}
+                {!a.ok && <div className="mt-1 text-[12px] text-leaf">Correct: {a.q.options[a.q.answer]}</div>}
                 <div className="mt-0.5 text-[11.5px] text-ink-soft">{a.q.why}</div>
               </div>
             ))}
@@ -172,7 +172,7 @@ export default function Quiz({ topicId, go }: { topicId?: string; go: (n: Nav) =
         </Card>
 
         <button onClick={() => setQs(null)} className="mt-4 w-full rounded-[10px] bg-ink py-2.5 text-[13.5px] font-semibold text-white hover:bg-[#2a3548]">
-          Naya quiz
+          New quiz
         </button>
       </div>
     );
@@ -221,13 +221,13 @@ export default function Quiz({ topicId, go }: { topicId?: string; go: (n: Nav) =
         </div>
         {picked !== null && (
           <div className="pop mt-3 rounded-[10px] bg-[#f7f2e6] p-3 text-[12.5px] leading-relaxed">
-            <b>{picked === q.answer ? "Sahi." : "Galat."}</b> <span className="text-ink-soft">{q.why}</span>
+            <b>{picked === q.answer ? "Correct." : "Incorrect."}</b> <span className="text-ink-soft">{q.why}</span>
           </div>
         )}
       </Card>
       {picked !== null && (
         <button onClick={next} className="mt-4 w-full rounded-[10px] bg-ink py-2.5 text-[13.5px] font-semibold text-white hover:bg-[#2a3548] active:scale-[0.99]">
-          {i + 1 === qs.length ? "Result dekho" : "Agla →"}
+          {i + 1 === qs.length ? "See result" : "Next →"}
         </button>
       )}
     </div>
