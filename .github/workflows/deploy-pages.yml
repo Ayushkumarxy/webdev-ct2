@@ -37,8 +37,11 @@ jobs:
         run: |
           # Without build_type=workflow GitHub also runs its legacy Jekyll build
           # on the branch root, which would publish the un-bundled source tree.
-          gh api -X PUT "repos/${GITHUB_REPOSITORY}/pages" -f build_type=workflow \
-            --jq '.build_type' || true
+          out=$(gh api -X PUT "repos/${GITHUB_REPOSITORY}/pages" -f build_type=workflow 2>&1 || true)
+          echo "$out"
+          current=$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq '.build_type' 2>/dev/null || echo unknown)
+          echo "current build_type: ${current}"
+          echo "::warning title=pages api::$(echo "$out" | tr '\n' ' ' | cut -c1-350) | current=${current}"
 
       - name: Install dependencies
         run: npm ci
