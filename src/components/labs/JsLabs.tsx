@@ -32,11 +32,11 @@ const CALLBACKS: Record<Method, { label: string; fn: (n: number, acc?: number) =
 };
 
 const INFO: Record<Method, { ret: string; tip: string }> = {
-  forEach: { ret: "undefined", tip: "Foreman: kaam karwata hai, kuch wapas nahi deta." },
-  map: { ret: "naya array (same length)", tip: "Naksha: har item ka naya roop." },
-  filter: { ret: "naya array (chhota ho sakta)", tip: "Chhalni: sirf pass hone wale." },
-  find: { ret: "PEHLA matching item (ya undefined)", tip: "Khoj: pehla milte hi ruk jata hai." },
-  reduce: { ret: "ek single value", tip: "Sabko ek mein ghol do (sum/max)." },
+  forEach: { ret: "undefined", tip: "Runs the callback and returns nothing." },
+  map: { ret: "new array (same length)", tip: "Transforms every item." },
+  filter: { ret: "new array (may be shorter)", tip: "Keeps only what passes." },
+  find: { ret: "first match (or undefined)", tip: "Stops at the first match." },
+  reduce: { ret: "a single value", tip: "Folds the array into one value (sum, max)." },
 };
 
 export function ArrayLab() {
@@ -95,7 +95,7 @@ const result = nums.${method}(${cb.label.includes("//") ? cb.label.split("//")[0
   return (
     <div className="fade-up">
       <h3 className="text-lg font-extrabold">🧮 Array Methods Visualizer</h3>
-      <p className="mb-3 text-sm text-slate-400">forEach · map · filter · find · reduce — step by step dekho ki callback har item par kya karta hai.</p>
+      <p className="mb-3 text-sm text-slate-400">forEach · map · filter · find · reduce — see step by step what the callback does to each item.</p>
 
       <div className="mb-3 flex flex-wrap gap-2">
         {(Object.keys(CALLBACKS) as Method[]).map((m) => (
@@ -186,12 +186,12 @@ try {
 }
 
 {
-  let blockScoped = "andar";
-  var leaky = "bahar bhi dikhta";
+  let blockScoped = "inside";
+  var leaky = "leaks outside";
 }
 console.log(typeof blockScoped, leaky);`,
   "ES6 magic": `const name = "Ravi", marks = 85;
-console.log(\`\${name} ne \${marks + 5} marks laye!\`);
+console.log(\`\${name} scored \${marks + 5} marks!\`);
 
 const add = (a, b) => a + b;
 console.log("add:", add(2, 3));
@@ -275,7 +275,7 @@ export function ConsoleLab() {
   return (
     <div className="fade-up">
       <h3 className="text-lg font-extrabold">🖥️ JS Console — code chalao</h3>
-      <p className="mb-3 text-sm text-slate-400">Sample chuno ya apna code likho aur ▶ Run dabao. Output wahi aayega jo browser console deta hai. (Code ko badal ke experiment karo!)</p>
+      <p className="mb-3 text-sm text-slate-400">Pick a sample or write your own code, then press Run. The output is what the browser console would print — change the code and experiment.</p>
       <div className="mb-3 flex flex-wrap gap-2">
         {Object.keys(SAMPLES).map((k) => (
           <button
@@ -328,7 +328,7 @@ interface Tpl {
 const TEMPLATES: Record<string, Tpl> = {
   "Hello + Style": {
     html: `<h1>Hello Rungta! 👋</h1>
-<p class="lead">Ye mera pehla page hai.</p>
+<p class="lead">This is my first page.</p>
 <ul>
   <li>HTML</li><li>CSS</li><li>JavaScript</li>
 </ul>`,
@@ -376,7 +376,7 @@ document.getElementById("reset").addEventListener("click", () => {
 });
 document.getElementById("push").addEventListener("click", () => {
   const v = document.getElementById("item").value.trim();
-  if (!v) return alert("Kuch to likho!");
+  if (!v) return alert("Please type something first.");
   const li = document.createElement("li");
   li.textContent = v;
   document.getElementById("list").appendChild(li);
@@ -402,7 +402,7 @@ f.addEventListener("submit", (e) => {
   if (name.value.trim() === "") return err.textContent = "Name required";
   if (!/^[6-9]\\d{9}$/.test(phone.value)) return err.textContent = "Invalid phone";
   if (!/^\\S+@\\S+\\.\\S+$/.test(email.value)) return err.textContent = "Invalid email";
-  err.textContent = "✅ Sab sahi hai!"; err.className = "ok";
+  err.textContent = "✅ All checks passed"; err.className = "ok";
 });`,
   },
   "fetch + JSON": {
@@ -445,7 +445,7 @@ export function Playground() {
   return (
     <div className="fade-up">
       <h3 className="text-lg font-extrabold">🛠️ HTML + CSS + JS Playground (JSFiddle jaisa)</h3>
-      <p className="mb-3 text-sm text-slate-400">Code likho, result live dekho. Exam mein practical aaye to yahin practice karo!</p>
+      <p className="mb-3 text-sm text-slate-400">Write the code, watch the result live. This is the same environment you get in the practical exam.</p>
       <div className="mb-3 flex flex-wrap gap-2">
         {Object.keys(TEMPLATES).map((k) => (
           <button

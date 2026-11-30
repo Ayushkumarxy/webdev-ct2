@@ -13,15 +13,15 @@ export default function Tricks({ go }: { go: (n: Nav) => void }) {
       <div className="eyebrow">Last-minute revision</div>
       <h2 className="font-serif text-[26px] font-bold leading-tight">Cheat sheet</h2>
       <p className="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-ink-soft">
-        Exam se 10 minute pehle sirf ye page. Tables, tricks aur memory rules — sab ek jagah. Screenshot le lo.
+        One page for the last ten minutes before the paper: comparison tables, memory hooks and the rules of revision.
       </p>
 
       <div className="mt-4 flex gap-1 rounded-[10px] border border-rule bg-card p-1">
         {(
           [
             ["cheat", "Tables"],
-            ["mnemonics", "Tricks"],
-            ["science", "Memory rules"],
+            ["mnemonics", "Hooks"],
+            ["science", "Method"],
           ] as const
         ).map(([k, l]) => (
           <button
@@ -62,7 +62,7 @@ function Mnemonics({ go }: { go: (n: Nav) => void }) {
               unit === u ? "border-ink bg-ink text-white" : "border-rule bg-card text-ink-soft hover:bg-[#fbf7ee]"
             )}
           >
-            {u === 0 ? "Sab" : UNIT_META[u].short}
+            {u === 0 ? "All" : UNIT_META[u].short}
           </button>
         ))}
         <input
@@ -84,7 +84,7 @@ function Mnemonics({ go }: { go: (n: Nav) => void }) {
           Self-test {hide ? "on" : "off"}
         </button>
       </div>
-      {hide && <p className="mt-2 rounded-[8px] bg-[#fdf7e6] p-2 text-[11.5px] text-[#8a6a1f]">Pehle trick yaad karo, phir card par tap karo.</p>}
+      {hide && <p className="mt-2 rounded-[8px] bg-[#fdf7e6] p-2 text-[11.5px] text-[#8a6a1f]">Recall the hook first, then tap the card to check it.</p>}
 
       <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
         {list.map((t) => {
@@ -98,7 +98,7 @@ function Mnemonics({ go }: { go: (n: Nav) => void }) {
                 <p className="mt-1 text-[11.5px] leading-snug text-ink-soft">{t.mnemonic.decode}</p>
               </div>
               <button onClick={() => go({ tab: "learn", topicId: t.id })} className="mt-2 text-[11.5px] font-semibold text-pen hover:underline">
-                Topic padho →
+                Open the topic →
               </button>
             </div>
           );
@@ -109,14 +109,14 @@ function Mnemonics({ go }: { go: (n: Nav) => void }) {
 }
 
 const SCIENCE = [
-  { t: "Active recall", d: "Padhna nahi — bina dekhe yaad karna. Question bank ka 'Yaad karo' mode isi ke liye hai. Ye re-reading se 2–3x zyada effective hai.", how: "Har answer ke baad screen se nazar hatao aur 30 second bol ke explain karo." },
-  { t: "Spaced repetition", d: "Bhoolne se pehle dohrao: 8 min → 90 min → 10 ghante → kal → 3 din. Flashcards aur CT-2 queue dono isi par chalte hain.", how: "Roz 20–30 due questions — naye 30 se zyada faayda." },
-  { t: "Mnemonics", d: "Dimaag kahani aur picture yaad rakhta hai, boring facts nahi. Acronym + Hinglish line = pakka yaad.", how: "Jaise LoVe HAte = Link Visited Hover Active." },
-  { t: "Chunking", d: "Dimaag ek baar mein 4–7 cheezein rakhta hai. Isliye har topic 5–7 points mein banta hai.", how: "Ek baithak mein ek section — 10 answers se zyada nahi." },
-  { t: "Interleaving", d: "Ek hi cheez ghanton padhne se achha topics mix karna. Isse differences clear hote hain (flex vs grid, let vs const).", how: "Mixed quiz do — exam bhi mixed hota hai." },
-  { t: "Feynman technique", d: "Kisi dost ko samjhane jaisa likho. Jahan atko, wahi tumhari kamzori hai.", how: "CT-2 ke 'Likho' mode mein simple bhasha mein answer likho." },
-  { t: "Neend", d: "Sote waqt dimaag din bhar ki cheezein long-term memory mein save karta hai. Poori raat jaagna = jo yaad kiya wo bhi gaya.", how: "Raat 12:30 tak padho, 6–7 ghante soyo, subah 20 min revision." },
-  { t: "Exam ke din", d: "Naya topic mat padho. Sirf cheat sheet + due questions. Paper milte hi 5 min mein poora padho, aasan answers pehle likho.", how: "Har 10-mark answer: Aim → Program → Explanation → Output → Conclusion." },
+  { t: "Active recall", d: "Reading feels productive but recall is what builds memory. The Recall mode in the question bank exists for exactly this reason; it is two to three times more effective than re-reading.", how: "After each answer, look away and explain it out loud for thirty seconds." },
+  { t: "Spaced repetition", d: "Revise just before you would forget: 8 minutes, 90 minutes, 10 hours, one day, three days. Both the flashcards and the CT-2 queue run on this schedule.", how: "Work through 20–30 due questions a day rather than 30 new ones." },
+  { t: "Mnemonics", d: "The brain stores stories and images far better than bare facts. An acronym plus one picture turns a list into a memory.", how: "LoVe HAte = Link, Visited, Hover, Active — the four pseudo-classes, in order." },
+  { t: "Chunking", d: "Working memory holds four to seven items at a time, which is why every topic here is written as five to seven points.", how: "One section per sitting — never more than ten answers." },
+  { t: "Interleaving", d: "Mixing topics beats studying one thing for hours, because the differences become obvious: flex against grid, let against const.", how: "Take the mixed quiz; the real paper is mixed too." },
+  { t: "Feynman technique", d: "Explain the idea as if to a friend who has never coded. Every place you stall is a gap in your own understanding.", how: "Use the Write mode in CT-2 and answer in plain language." },
+  { t: "Sleep", d: "Sleep is when the day's material is consolidated into long-term memory. Skipping a night can undo the revision itself.", how: "Stop by 12:30, sleep six to seven hours, revise for twenty minutes in the morning." },
+  { t: "On exam day", d: "Do not start a new topic. Read the cheat sheet and clear the due questions; then spend the first five minutes reading the whole paper and answer the easy questions first.", how: "Every 10-mark answer: Aim → Program → Explanation → Output → Conclusion." },
 ];
 
 function Science() {
@@ -127,7 +127,7 @@ function Science() {
           <h3 className="font-serif text-[15.5px] font-bold">{s.t}</h3>
           <p className="mt-1 text-[12.5px] leading-relaxed text-ink-soft">{s.d}</p>
           <p className="mt-2 rounded-[8px] bg-[#f7f2e6] p-2 text-[11.5px] text-ink-soft">
-            <b className="text-ink">Karo:</b> {s.how}
+            <b className="text-ink">Do this:</b> {s.how}
           </p>
         </Card>
       ))}
@@ -136,17 +136,17 @@ function Science() {
 }
 
 const CHEAT: { title: string; rows: [string, string][] }[] = [
-  { title: "CSS — position", rows: [["static", "default"], ["relative", "apni jagah se offset"], ["absolute", "nearest positioned parent"], ["fixed", "viewport, scroll par bhi"], ["sticky", "scroll tak normal, phir chipke"]] },
-  { title: "CSS — units", rows: [["px", "fixed"], ["%", "parent ka"], ["em", "parent font-size"], ["rem", "root (html) font-size"], ["vw / vh", "viewport 1%"]] },
-  { title: "Flexbox", rows: [["justify-content", "main axis"], ["align-items", "cross axis"], ["flex-direction", "row | column"], ["flex-wrap", "nowrap | wrap"], ["gap", "items ke beech space"]] },
-  { title: "Grid", rows: [["display", "grid"], ["grid-template-columns", "repeat(3, 1fr)"], ["gap", "row + column gap"], ["grid-column", "span 2"], ["fr", "fraction of space"]] },
-  { title: "Specificity", rows: [["Inline", "1000"], ["ID #", "100"], ["Class . / :hover", "10"], ["Element / ::before", "1"], ["!important", "sabko harata hai"]] },
+  { title: "CSS — position", rows: [["static", "default flow, no offset"], ["relative", "offset from its own position"], ["absolute", "nearest positioned ancestor"], ["fixed", "viewport, stays on scroll"], ["sticky", "normal until the scroll threshold"]] },
+  { title: "CSS — units", rows: [["px", "fixed, absolute"], ["%", "of the parent"], ["em", "parent font-size"], ["rem", "root (html) font-size"], ["vw / vh", "1% of viewport"]] },
+  { title: "Flexbox", rows: [["justify-content", "main axis"], ["align-items", "cross axis"], ["flex-direction", "row | column"], ["flex-wrap", "nowrap | wrap"], ["gap", "space between items"]] },
+  { title: "Grid", rows: [["display", "grid"], ["grid-template-columns", "repeat(3, 1fr)"], ["gap", "row and column gap"], ["grid-column", "span 2"], ["fr", "fraction of free space"]] },
+  { title: "Specificity", rows: [["Inline style", "1000"], ["ID #", "100"], ["Class . / :hover", "10"], ["Element / ::before", "1"], ["!important", "overrides everything"]] },
   { title: "Transition & transform", rows: [["transition", "property duration timing delay"], ["transform", "translate rotate scale skew"], ["trigger", ":hover, :focus, class change"]] },
   { title: "Bootstrap", rows: [["grid", "12 columns"], ["sm / md", "≥576 / ≥768"], ["lg / xl", "≥992 / ≥1200"], ["Tailwind", "utility-first"]] },
-  { title: "var / let / const", rows: [["var", "function scope, hoisted"], ["let", "block scope, reassign"], ["const", "block scope, no reassign"]] },
-  { title: "Array methods", rows: [["forEach", "loop → undefined"], ["map", "transform → new array"], ["filter", "condition → new array"], ["find", "first match → item"], ["reduce", "single value"]] },
-  { title: "Add / remove", rows: [["push / pop", "end"], ["unshift / shift", "start"], ["slice", "copy (no change)"], ["splice", "changes original"]] },
-  { title: "DOM", rows: [["getElementById", "1 element"], ["querySelector", "first match"], ["querySelectorAll", "all (NodeList)"], ["textContent / innerHTML", "text / HTML"], ["classList", "add remove toggle"]] },
+  { title: "var / let / const", rows: [["var", "function scope, hoisted"], ["let", "block scope, reassignable"], ["const", "block scope, no reassignment"]] },
+  { title: "Array methods", rows: [["forEach", "loops, returns undefined"], ["map", "transforms, returns new array"], ["filter", "keeps matches, new array"], ["find", "returns the first match"], ["reduce", "returns one value"]] },
+  { title: "Add / remove", rows: [["push / pop", "end of array"], ["unshift / shift", "start of array"], ["slice", "copy, original unchanged"], ["splice", "modifies the original"]] },
+  { title: "DOM", rows: [["getElementById", "one element"], ["querySelector", "first match"], ["querySelectorAll", "all matches (NodeList)"], ["textContent / innerHTML", "text / HTML"], ["classList", "add, remove, toggle"]] },
   { title: "JSON & fetch", rows: [["JSON.stringify", "object → string"], ["JSON.parse", "string → object"], ["GET POST PUT DELETE", "Read Create Update Delete"], ["200 / 404 / 500", "OK / not found / server error"]] },
 ];
 

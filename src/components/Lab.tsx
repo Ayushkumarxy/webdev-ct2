@@ -21,10 +21,10 @@ export default function Lab() {
   const cur = LABS.find((l) => l.id === id)!;
   return (
     <div className="rise">
-      <div className="eyebrow">Haath se samjho</div>
+      <div className="eyebrow">Learn by changing it</div>
       <h2 className="font-serif text-[26px] font-bold leading-tight">Lab</h2>
       <p className="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-ink-soft">
-        Sliders hilao, code ko todo — jo cheez haath se karte ho wo exam mein bhoolti nahi. Ye panel jaan-boojh kar dark rakha hai, jaise browser ka DevTools.
+        Move a slider and watch the layout respond. The panel is deliberately dark, like the browser devtools you will use in the practical exam.
       </p>
 
       <div className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto pb-1">
@@ -47,9 +47,9 @@ export default function Lab() {
       </div>
 
       <div className="card mt-3 p-3.5">
-        <h3 className="font-serif text-[15px] font-bold">Exam ke liye yaad rakho</h3>
+        <h3 className="font-serif text-[15px] font-bold">For the exam</h3>
         <p className="mt-1 text-[12.5px] leading-relaxed text-ink-soft">
-          Har lab ke neeche jo code hai, usse exam mein likhna hai. Pehle slider se behaviour samjho, phir code ek baar khud type karo — copy-paste se yaad nahi hota.
+          The code under each demo is what you write in the answer. Change one value at a time, then type the snippet once by hand — copying it will not make it stick.
         </p>
       </div>
     </div>

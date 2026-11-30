@@ -101,13 +101,15 @@ body {
   margin-top: 0;
 }
 
-.ans li {
+.ans li,
+.ans .ans-li {
   margin: 0 0 0.45rem;
   padding-left: 1.1rem;
   position: relative;
 }
 
-.ans li::before {
+.ans li::before,
+.ans .ans-li::before {
   content: "";
   position: absolute;
   left: 0.15rem;
@@ -285,9 +287,32 @@ select {
 @media print {
   body {
     background: #fff;
+    background-image: none;
   }
+  header,
+  footer,
+  nav,
   .no-print {
     display: none !important;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  .card {
+    border-color: #ddd;
+    box-shadow: none;
+  }
+  .ans {
+    font-size: 11.5pt;
+    line-height: 1.6;
+  }
+  .ans pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .ans h4 {
+    page-break-after: avoid;
   }
 }
 

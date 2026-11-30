@@ -104,7 +104,7 @@ export default function Cards({ topicId }: { topicId?: string }) {
       <div className="eyebrow">Spaced repetition</div>
       <h2 className="font-serif text-[26px] font-bold leading-tight">Flashcards</h2>
       <p className="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-ink-soft">
-        Jo yaad hai wo door chala jaata hai, jo bhool gaye wo baar-baar aata hai. Bhoolne se pehle yaad dilana = pakka yaad.
+        Cards come back just before you would forget them. That single habit is what makes revision stick.
       </p>
 
       <div className="mt-4 flex flex-wrap items-center gap-1.5">
@@ -120,7 +120,7 @@ export default function Cards({ topicId }: { topicId?: string }) {
               unit === u && !topic ? "border-ink bg-ink text-white" : "border-rule bg-card text-ink-soft hover:bg-[#fbf7ee]"
             )}
           >
-            {u === 0 ? "Sab" : `Unit ${u}`}
+            {u === 0 ? "All" : `Unit ${u}`}
           </button>
         ))}
         <select
@@ -131,7 +131,7 @@ export default function Cards({ topicId }: { topicId?: string }) {
           }}
           className="max-w-[210px] rounded-full border border-rule bg-card px-2.5 py-1 text-[11.5px] text-ink-soft"
         >
-          <option value="">Topic chuno…</option>
+          <option value="">All topics</option>
           {topics.map((t) => (
             <option key={t.id} value={t.id}>
               {t.title}
@@ -143,15 +143,15 @@ export default function Cards({ topicId }: { topicId?: string }) {
       <Card className="mt-3">
         <div className="flex justify-between text-[11.5px] text-ink-soft">
           <span>
-            Pakke: <b className="text-leaf">{mastered}</b>/{deck.length}
+            Mastered: <b className="text-leaf">{mastered}</b>/{deck.length}
           </span>
           <span>
-            Abhi due: <b className="text-[#a4690a]">{dueIds.length}</b>
+            Due now: <b className="text-[#a4690a]">{dueIds.length}</b>
           </span>
         </div>
         <Bar value={deck.length ? (mastered / deck.length) * 100 : 0} className="mt-2" color="var(--color-leaf)" />
         <div className="mt-2.5 grid grid-cols-6 gap-1 text-center text-[10px] text-ink-faint">
-          {["Naye", "1", "2", "3", "4", "5"].map((n, i) => (
+          {["New", "1", "2", "3", "4", "5"].map((n, i) => (
             <div key={n} className="rounded bg-[#f7f2e6] py-1.5">
               <div className="font-mono text-[12px] font-bold text-ink">{boxes[i]}</div>
               {n}
@@ -162,24 +162,24 @@ export default function Cards({ topicId }: { topicId?: string }) {
 
       {finished ? (
         <Card className="pop mt-4 py-7 text-center">
-          <div className="font-serif text-[20px] font-bold">{queue.length === 0 ? "Abhi koi card due nahi" : "Session complete"}</div>
+          <div className="font-serif text-[20px] font-bold">{queue.length === 0 ? "Nothing is due right now" : "Session complete"}</div>
           {queue.length > 0 && (
             <p className="mt-1 text-[13px] text-ink-soft">
-              ✓ {stats.right} yaad · ✗ {stats.wrong} bhool gaye
+              ✓ {stats.right} recalled · ✗ {stats.wrong} forgotten
             </p>
           )}
-          {nextDue && <p className="mt-1.5 text-[12px] text-ink-faint">Agla card {fmt(nextDue - now)} mein due hoga.</p>}
+          {nextDue && <p className="mt-1.5 text-[12px] text-ink-faint">Next card in {fmt(nextDue - now)}.</p>}
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             <button onClick={() => (all ? start(true) : setAll(true))} className="rounded-[10px] bg-ink px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-[#2a3548]">
-              Saare cards dobara
+              Run all cards again
             </button>
             {all && (
               <button onClick={() => setAll(false)} className="rounded-[10px] border border-rule-strong bg-card px-4 py-2 text-[12.5px] font-semibold text-ink-soft hover:bg-[#fbf7ee]">
-                Sirf due cards
+                Due cards only
               </button>
             )}
           </div>
-          <p className="mt-3 px-6 text-[11.5px] text-ink-faint">Exam kal hai? Cram karo — bhoolne wale cards phir bhi pehle aayenge.</p>
+          <p className="mt-3 px-6 text-[11.5px] text-ink-faint">Exam tomorrow? Run all cards — the weak ones still come first.</p>
         </Card>
       ) : (
         card && (
@@ -188,7 +188,7 @@ export default function Cards({ topicId }: { topicId?: string }) {
               <span>
                 Card {pos + 1}/{queue.length}
               </span>
-              <span>Box {s.cards[card.id]?.box ?? "naya"}</span>
+              <span>Box {s.cards[card.id]?.box ?? "new"}</span>
             </div>
             <Bar value={(pos / queue.length) * 100} className="mb-3" />
 
@@ -197,7 +197,7 @@ export default function Cards({ topicId }: { topicId?: string }) {
                 <div className="flip-face absolute inset-0 flex flex-col items-center justify-center rounded-[14px] border border-rule bg-card p-6 text-center shadow-sm">
                   <span className="eyebrow">{topicById(card.t).title.split(":")[0]}</span>
                   <p className="mt-3 font-serif text-[19px] font-bold leading-snug text-ink sm:text-[22px]">{card.q}</p>
-                  <p className="mt-5 text-[11.5px] text-ink-faint">Pehle bolo, phir tap karo (space)</p>
+                  <p className="mt-5 text-[11.5px] text-ink-faint">Say it first, then tap to flip (space)</p>
                 </div>
                 <div className="flip-face flip-back absolute inset-0 flex flex-col items-center justify-center rounded-[14px] border border-[#b9d7c8] bg-[#f4faf6] p-6 text-center shadow-sm">
                   <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-leaf">Answer</span>
@@ -208,13 +208,13 @@ export default function Cards({ topicId }: { topicId?: string }) {
 
             <div className={cn("mt-3 grid grid-cols-2 gap-2 transition", flipped ? "opacity-100" : "pointer-events-none opacity-40")}>
               <button onClick={() => answer(false)} className="rounded-[10px] border border-[#e0b1ab] bg-[#fdf1ef] py-3 text-[13px] font-semibold text-stamp hover:bg-[#fbe7e4] active:scale-[0.99]">
-                Bhool gaya <span className="text-[11px] opacity-60">(←)</span>
+                Forgot <span className="text-[11px] opacity-60">(←)</span>
               </button>
               <button onClick={() => answer(true)} className="rounded-[10px] border border-[#9ecfb8] bg-[#eef8f2] py-3 text-[13px] font-semibold text-leaf hover:bg-[#e2f3ea] active:scale-[0.99]">
-                Yaad tha <span className="text-[11px] opacity-60">(→)</span>
+                Recalled <span className="text-[11px] opacity-60">(→)</span>
               </button>
             </div>
-            {!flipped && <p className="mt-3 text-center text-[11.5px] text-ink-faint">Imaandari se jawab do — dhokha mat do, warna exam mein dhokha milega.</p>}
+            {!flipped && <p className="mt-3 text-center text-[11.5px] text-ink-faint">Be honest with the flip — the schedule it builds is the one you will revise on.</p>}
           </div>
         )
       )}
