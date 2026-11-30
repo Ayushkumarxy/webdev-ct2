@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -29,19 +30,6 @@ jobs:
         with:
           node-version: 22
           cache: npm
-
-      - name: Use GitHub Actions as the Pages source
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          # Without build_type=workflow GitHub also runs its legacy Jekyll build
-          # on the branch root, which would publish the un-bundled source tree.
-          out=$(gh api -X PUT "repos/${GITHUB_REPOSITORY}/pages" -f build_type=workflow 2>&1 || true)
-          echo "$out"
-          current=$(gh api "repos/${GITHUB_REPOSITORY}/pages" --jq '.build_type' 2>/dev/null || echo unknown)
-          echo "current build_type: ${current}"
-          echo "::warning title=pages api::$(echo "$out" | tr '\n' ' ' | cut -c1-350) | current=${current}"
 
       - name: Install dependencies
         run: npm ci
@@ -67,6 +55,25 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Wait for the branch-based Pages build to finish
+        # If the repo's Pages source is still "Deploy from a branch", GitHub also
+        # runs its own Jekyll build for this commit, and whichever deployment is
+        # created last is the one that gets served. Waiting here makes sure the
+        # bundled dist/ artifact is always the newest deployment.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for attempt in $(seq 1 24); do
+            state=$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs?event=dynamic&per_page=10" \
+              --jq "[.workflow_runs[] | select(.head_sha == \"${GITHUB_SHA}\")][0].status // \"none\"" \
+              2>/dev/null || echo "none")
+            echo "attempt ${attempt}: legacy pages build = ${state}"
+            case "${state}" in
+              queued|in_progress|waiting|pending|requested) sleep 5 ;;
+              *) break ;;
+            esac
+          done
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
