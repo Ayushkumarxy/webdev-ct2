@@ -27,8 +27,18 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
+
+      - name: Use GitHub Actions as the Pages source
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Without build_type=workflow GitHub also runs its legacy Jekyll build
+          # on the branch root, which would publish the un-bundled source tree.
+          gh api -X PUT "repos/${GITHUB_REPOSITORY}/pages" -f build_type=workflow \
+            --jq '.build_type' || true
 
       - name: Install dependencies
         run: npm ci
