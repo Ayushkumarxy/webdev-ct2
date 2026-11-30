@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { flashcards, topicById, UNIT_META, topics, type Unit } from "../data";
+import { flashcards, topicById, topics, type Unit } from "../data";
 import { gradeCard, useStore } from "../store";
 import { Bar, Card } from "./ui";
 import { cn } from "../utils/cn";
@@ -51,7 +51,6 @@ export default function Cards({ topicId }: { topicId?: string }) {
   const start = useCallback(
     (forceAll: boolean) => {
       const ids = forceAll ? deck.map((c) => c.id) : deck.filter((c) => !s.cards[c.id] || s.cards[c.id].due <= Date.now()).map((c) => c.id);
-      // weakest (lowest box) first, shuffled within
       const sorted = shuffle(ids).sort((a, b) => (s.cards[a]?.box ?? 0) - (s.cards[b]?.box ?? 0));
       setQueue(sorted);
       setPos(0);
@@ -61,7 +60,6 @@ export default function Cards({ topicId }: { topicId?: string }) {
     [deck, s.cards]
   );
 
-  // rebuild queue when filter changes
   useEffect(() => {
     start(all);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -76,14 +74,14 @@ export default function Cards({ topicId }: { topicId?: string }) {
       gradeCard(card.id, ok);
       setStats((st) => ({ right: st.right + (ok ? 1 : 0), wrong: st.wrong + (ok ? 0 : 1) }));
       setFlipped(false);
-      setTimeout(() => setPos((p) => p + 1), 120);
+      setTimeout(() => setPos((p) => p + 1), 110);
     },
     [card]
   );
 
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === "INPUT") return;
+      if ((e.target as HTMLElement)?.tagName === "INPUT" || (e.target as HTMLElement)?.tagName === "TEXTAREA") return;
       if (e.code === "Space" || e.key === "Enter") {
         e.preventDefault();
         setFlipped((f) => !f);
@@ -94,9 +92,7 @@ export default function Cards({ topicId }: { topicId?: string }) {
     return () => window.removeEventListener("keydown", h);
   }, [flipped, answer]);
 
-  const boxes = [0, 1, 2, 3, 4, 5].map((b) =>
-    deck.filter((c) => (b === 0 ? !s.cards[c.id] : s.cards[c.id]?.box === b)).length
-  );
+  const boxes = [0, 1, 2, 3, 4, 5].map((b) => deck.filter((c) => (b === 0 ? !s.cards[c.id] : s.cards[c.id]?.box === b)).length);
   const mastered = deck.filter((c) => (s.cards[c.id]?.box ?? 0) >= 4).length;
   const nextDue = deck
     .map((c) => s.cards[c.id]?.due)
@@ -104,13 +100,14 @@ export default function Cards({ topicId }: { topicId?: string }) {
     .sort((a, b) => a - b)[0];
 
   return (
-    <div className="fade-up mx-auto max-w-2xl">
-      <h2 className="text-2xl font-extrabold">🃏 Flashcards · Spaced Repetition</h2>
-      <p className="mb-4 text-sm text-slate-400">
-        Leitner system: jo yaad hai wo door chala jata hai, jo bhool gaye wo baar-baar aata hai. Dimaag ko bhoolne se pehle dobara yaad dilana = pakka yaad.
+    <div className="rise">
+      <div className="eyebrow">Spaced repetition</div>
+      <h2 className="font-serif text-[26px] font-bold leading-tight">Flashcards</h2>
+      <p className="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-ink-soft">
+        Jo yaad hai wo door chala jaata hai, jo bhool gaye wo baar-baar aata hai. Bhoolne se pehle yaad dilana = pakka yaad.
       </p>
 
-      <div className="mb-3 flex gap-2 overflow-x-auto pb-1">
+      <div className="mt-4 flex flex-wrap items-center gap-1.5">
         {([0, 1, 2, 3, 4] as const).map((u) => (
           <button
             key={u}
@@ -119,11 +116,11 @@ export default function Cards({ topicId }: { topicId?: string }) {
               setTopic(undefined);
             }}
             className={cn(
-              "whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold",
-              unit === u && !topic ? "bg-indigo-500 text-white" : "bg-white/5 text-slate-300 hover:bg-white/10"
+              "rounded-full border px-2.5 py-1 text-[11.5px] font-semibold transition",
+              unit === u && !topic ? "border-ink bg-ink text-white" : "border-rule bg-card text-ink-soft hover:bg-[#fbf7ee]"
             )}
           >
-            {u === 0 ? "Sab" : UNIT_META[u].short}
+            {u === 0 ? "Sab" : `Unit ${u}`}
           </button>
         ))}
         <select
@@ -132,7 +129,7 @@ export default function Cards({ topicId }: { topicId?: string }) {
             setTopic(e.target.value || undefined);
             setUnit(0);
           }}
-          className="rounded-full border border-white/10 bg-slate-900 px-3 py-1.5 text-xs text-slate-200"
+          className="max-w-[210px] rounded-full border border-rule bg-card px-2.5 py-1 text-[11.5px] text-ink-soft"
         >
           <option value="">Topic chuno…</option>
           {topics.map((t) => (
@@ -143,20 +140,20 @@ export default function Cards({ topicId }: { topicId?: string }) {
         </select>
       </div>
 
-      <Card className="mb-4">
-        <div className="mb-2 flex justify-between text-xs text-slate-400">
+      <Card className="mt-3">
+        <div className="flex justify-between text-[11.5px] text-ink-soft">
           <span>
-            Mastered: <b className="text-emerald-300">{mastered}</b>/{deck.length}
+            Pakke: <b className="text-leaf">{mastered}</b>/{deck.length}
           </span>
           <span>
-            Abhi due: <b className="text-amber-300">{dueIds.length}</b>
+            Abhi due: <b className="text-[#a4690a]">{dueIds.length}</b>
           </span>
         </div>
-        <Bar value={deck.length ? (mastered / deck.length) * 100 : 0} color="from-emerald-400 to-teal-400" />
-        <div className="mt-3 grid grid-cols-6 gap-1.5 text-center text-[10px] text-slate-400">
-          {["Naye", "Box1", "Box2", "Box3", "Box4", "Box5"].map((n, i) => (
-            <div key={n} className="rounded-lg bg-white/5 py-1.5">
-              <div className="text-sm font-bold text-white">{boxes[i]}</div>
+        <Bar value={deck.length ? (mastered / deck.length) * 100 : 0} className="mt-2" color="var(--color-leaf)" />
+        <div className="mt-2.5 grid grid-cols-6 gap-1 text-center text-[10px] text-ink-faint">
+          {["Naye", "1", "2", "3", "4", "5"].map((n, i) => (
+            <div key={n} className="rounded bg-[#f7f2e6] py-1.5">
+              <div className="font-mono text-[12px] font-bold text-ink">{boxes[i]}</div>
               {n}
             </div>
           ))}
@@ -164,31 +161,30 @@ export default function Cards({ topicId }: { topicId?: string }) {
       </Card>
 
       {finished ? (
-        <Card className="pop py-8 text-center">
-          <div className="text-5xl">{queue.length === 0 ? "🎉" : stats.wrong === 0 ? "🏆" : "💪"}</div>
-          <h3 className="mt-2 text-xl font-bold">{queue.length === 0 ? "Abhi koi card due nahi!" : "Session complete!"}</h3>
+        <Card className="pop mt-4 py-7 text-center">
+          <div className="font-serif text-[20px] font-bold">{queue.length === 0 ? "Abhi koi card due nahi" : "Session complete"}</div>
           {queue.length > 0 && (
-            <p className="mt-1 text-slate-300">
-              ✅ {stats.right} yaad · ❌ {stats.wrong} bhool gaye
+            <p className="mt-1 text-[13px] text-ink-soft">
+              ✓ {stats.right} yaad · ✗ {stats.wrong} bhool gaye
             </p>
           )}
-          {nextDue && <p className="mt-2 text-sm text-slate-400">Agla card {fmt(nextDue - now)} mein due hoga.</p>}
-          <div className="mt-5 flex flex-wrap justify-center gap-2">
-            <button onClick={() => (all ? start(true) : setAll(true))} className="rounded-xl bg-indigo-500 px-4 py-2 font-bold hover:bg-indigo-400">
-              🔄 Saare cards dobara
+          {nextDue && <p className="mt-1.5 text-[12px] text-ink-faint">Agla card {fmt(nextDue - now)} mein due hoga.</p>}
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <button onClick={() => (all ? start(true) : setAll(true))} className="rounded-[10px] bg-ink px-4 py-2 text-[12.5px] font-semibold text-white hover:bg-[#2a3548]">
+              Saare cards dobara
             </button>
             {all && (
-              <button onClick={() => setAll(false)} className="rounded-xl bg-white/10 px-4 py-2 font-bold hover:bg-white/20">
+              <button onClick={() => setAll(false)} className="rounded-[10px] border border-rule-strong bg-card px-4 py-2 text-[12.5px] font-semibold text-ink-soft hover:bg-[#fbf7ee]">
                 Sirf due cards
               </button>
             )}
           </div>
-          <p className="mt-4 px-6 text-xs text-slate-500">Exam kal hai? Koi baat nahi — "Saare cards dobara" se cram karo. Fir bhi bhoolne wale cards pehle aayenge.</p>
+          <p className="mt-3 px-6 text-[11.5px] text-ink-faint">Exam kal hai? Cram karo — bhoolne wale cards phir bhi pehle aayenge.</p>
         </Card>
       ) : (
         card && (
-          <div>
-            <div className="mb-2 flex items-center justify-between text-xs text-slate-400">
+          <div className="mt-4">
+            <div className="mb-2 flex items-center justify-between text-[11.5px] text-ink-faint">
               <span>
                 Card {pos + 1}/{queue.length}
               </span>
@@ -197,33 +193,28 @@ export default function Cards({ topicId }: { topicId?: string }) {
             <Bar value={(pos / queue.length) * 100} className="mb-3" />
 
             <div className="flip-scene">
-              <div
-                onClick={() => setFlipped((f) => !f)}
-                className={cn("flip-card relative h-72 w-full cursor-pointer select-none", flipped && "flipped")}
-              >
-                <div className="flip-face absolute inset-0 flex flex-col items-center justify-center rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-700 p-6 text-center shadow-2xl shadow-indigo-900/40">
-                  <span className="mb-3 rounded-full bg-black/25 px-3 py-1 text-[11px] font-bold uppercase tracking-wider">
-                    ❓ {topicById(card.t).title}
-                  </span>
-                  <p className="text-xl font-bold leading-snug sm:text-2xl">{card.q}</p>
-                  <p className="mt-6 text-xs text-white/60">Pehle bolo / socho → phir tap (Space)</p>
+              <div onClick={() => setFlipped((f) => !f)} className={cn("flip-card relative h-64 w-full cursor-pointer select-none sm:h-72", flipped && "flipped")}>
+                <div className="flip-face absolute inset-0 flex flex-col items-center justify-center rounded-[14px] border border-rule bg-card p-6 text-center shadow-sm">
+                  <span className="eyebrow">{topicById(card.t).title.split(":")[0]}</span>
+                  <p className="mt-3 font-serif text-[19px] font-bold leading-snug text-ink sm:text-[22px]">{card.q}</p>
+                  <p className="mt-5 text-[11.5px] text-ink-faint">Pehle bolo, phir tap karo (space)</p>
                 </div>
-                <div className="flip-face flip-back absolute inset-0 flex flex-col items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-700 p-6 text-center shadow-2xl">
-                  <span className="mb-3 rounded-full bg-black/25 px-3 py-1 text-[11px] font-bold uppercase tracking-wider">✅ Answer</span>
-                  <p className="text-lg font-semibold leading-snug sm:text-xl">{card.a}</p>
+                <div className="flip-face flip-back absolute inset-0 flex flex-col items-center justify-center rounded-[14px] border border-[#b9d7c8] bg-[#f4faf6] p-6 text-center shadow-sm">
+                  <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-leaf">Answer</span>
+                  <p className="mt-3 text-[15.5px] font-medium leading-relaxed text-ink">{card.a}</p>
                 </div>
               </div>
             </div>
 
-            <div className={cn("mt-4 grid grid-cols-2 gap-3 transition", flipped ? "opacity-100" : "pointer-events-none opacity-30")}>
-              <button onClick={() => answer(false)} className="rounded-2xl bg-rose-500/20 py-3.5 font-bold text-rose-200 hover:bg-rose-500/30 active:scale-95">
-                ❌ Bhool gaya <span className="hidden text-xs opacity-60 sm:inline">(←)</span>
+            <div className={cn("mt-3 grid grid-cols-2 gap-2 transition", flipped ? "opacity-100" : "pointer-events-none opacity-40")}>
+              <button onClick={() => answer(false)} className="rounded-[10px] border border-[#e0b1ab] bg-[#fdf1ef] py-3 text-[13px] font-semibold text-stamp hover:bg-[#fbe7e4] active:scale-[0.99]">
+                Bhool gaya <span className="text-[11px] opacity-60">(←)</span>
               </button>
-              <button onClick={() => answer(true)} className="rounded-2xl bg-emerald-500/20 py-3.5 font-bold text-emerald-200 hover:bg-emerald-500/30 active:scale-95">
-                ✅ Yaad tha <span className="hidden text-xs opacity-60 sm:inline">(→)</span>
+              <button onClick={() => answer(true)} className="rounded-[10px] border border-[#9ecfb8] bg-[#eef8f2] py-3 text-[13px] font-semibold text-leaf hover:bg-[#e2f3ea] active:scale-[0.99]">
+                Yaad tha <span className="text-[11px] opacity-60">(→)</span>
               </button>
             </div>
-            {!flipped && <p className="mt-3 text-center text-xs text-slate-500">Imaandari se jawab socho — dhokha mat do, warna exam mein dhokha milega 😅</p>}
+            {!flipped && <p className="mt-3 text-center text-[11.5px] text-ink-faint">Imaandari se jawab do — dhokha mat do, warna exam mein dhokha milega.</p>}
           </div>
         )
       )}

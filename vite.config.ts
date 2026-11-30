@@ -14,6 +14,9 @@ export default defineConfig({
   // project sub-path (https://<user>.github.io/<repo>/).
   base: "./",
   plugins: [react(), tailwindcss(), viteSingleFile()],
+  // Allow the sandbox preview host (and any other) to load the dev server.
+  server: { host: true, allowedHosts: true },
+  preview: { host: true, allowedHosts: true },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "src"),

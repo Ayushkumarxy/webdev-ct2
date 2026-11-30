@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { topics, flashcards, quiz, UNIT_META, type Unit } from "../data";
+import { flashcards, quiz, topics } from "../data";
 import { levelFor, resetAll, setExam, useStore } from "../store";
-import { Bar, Card, Ring } from "./ui";
+import { dueQuestions, inSection, packedCount } from "../utils/ct2";
+import { Bar } from "./ui";
 import type { Nav } from "./ui";
 import { cn } from "../utils/cn";
 
@@ -14,31 +15,18 @@ function toLocalInput(ts: number) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-export function useReadiness() {
-  const s = useStore();
-  const doneP = topics.filter((t) => s.done[t.id]).length / topics.length;
-  const mastered = flashcards.filter((c) => (s.cards[c.id]?.box ?? 0) >= 3).length / flashcards.length;
-  const writerVals = topics.map((t) => s.writer[t.id] ?? 0);
-  const writerP = writerVals.reduce((a, b) => a + b, 0) / topics.length / 100;
-  const quizP = s.quizBest / 100;
-  return Math.round((doneP * 0.4 + mastered * 0.3 + writerP * 0.15 + quizP * 0.15) * 100);
+function greeting(h: number) {
+  if (h < 5) return "Raat ka waqt";
+  if (h < 12) return "Subah";
+  if (h < 17) return "Dopahar";
+  if (h < 21) return "Shaam";
+  return "Raat";
 }
-
-const MOTIVATION = [
-  "Ek-ek topic karo, poora syllabus apne aap ho jayega. 💪",
-  "Dar ko mehnat se haraao — tum kar sakte ho! 🔥",
-  "Aaj ki raat ki mehnat, kal ke marks. 🎯",
-  "Bhoolna normal hai — dobara yaad karna hi seekhna hai. 🧠",
-  "Rungta ka topper tum bhi ban sakte ho! 👑",
-];
 
 export default function Home({ go }: { go: (n: Nav) => void }) {
   const s = useStore();
   const [now, setNow] = useState(Date.now());
-  const [plan, setPlan] = useState<Record<number, boolean>>({});
   const [editing, setEditing] = useState(false);
-  const ready = useReadiness();
-  const lvl = levelFor(s.xp);
 
   useEffect(() => {
     const i = setInterval(() => setNow(Date.now()), 1000);
@@ -46,168 +34,187 @@ export default function Home({ go }: { go: (n: Nav) => void }) {
   }, []);
 
   const diff = s.examAt - now;
-  const hh = Math.floor(Math.max(0, diff) / 3600000);
+  const days = Math.floor(Math.max(0, diff) / 86400000);
+  const hh = Math.floor((Math.max(0, diff) % 86400000) / 3600000);
   const mm = Math.floor((Math.max(0, diff) % 3600000) / 60000);
   const ss = Math.floor((Math.max(0, diff) % 60000) / 1000);
 
-  const hotLeft = topics.filter((t) => t.hot && !s.done[t.id]);
+  const due = dueQuestions(s).length;
+  const started = Object.values(s.ct2).some((c) => c.seen > 0);
+  const packed = packedCount(s);
+  const lvl = levelFor(s.xp);
+  const cardsDue = flashcards.filter((c) => !s.cards[c.id] || s.cards[c.id].due <= now).length;
   const mastered = flashcards.filter((c) => (s.cards[c.id]?.box ?? 0) >= 4).length;
-  const dueNow = flashcards.filter((c) => !s.cards[c.id] || s.cards[c.id].due <= now).length;
+  const nextSection = ([1, 4, 10] as const).find((m) => packedCount(s, inSection(m)) < 20) ?? 10;
 
-  const PLAN: { t: string; sub: string; mins: string; nav: Nav; emoji: string }[] = [
-    { emoji: "⚡", t: "JS 🔥 topics padho", sub: "let/const · ES6 · array methods · events · JSON · fetch", mins: "25 min", nav: { tab: "learn" } },
-    { emoji: "🎨", t: "CSS 🔥 topics padho", sub: "units · z-index · flex · grid · variables · transition · mobile-first · Bootstrap", mins: "25 min", nav: { tab: "learn" } },
-    { emoji: "🧪", t: "Lab mein khud try karo", sub: "Flexbox, Grid, Array methods — haath se karo", mins: "15 min", nav: { tab: "lab" } },
-    { emoji: "🃏", t: "Flashcards: sab cards ek round", sub: "Bhoolne wale cards ko baar-baar dekho", mins: "20 min", nav: { tab: "cards" } },
-    { emoji: "🎯", t: "Mixed Quiz × 2", sub: "Galtiyan note karo, weak topics dobara padho", mins: "20 min", nav: { tab: "quiz" } },
-    { emoji: "✍️", t: "5 topics likh ke practice", sub: "Definition + points + example code", mins: "30 min", nav: { tab: "write" } },
-    { emoji: "⚡", t: "Cheat Sheet + Mnemonics fatafat", sub: "Sone se pehle ek baar", mins: "10 min", nav: { tab: "tricks" } },
-    { emoji: "😴", t: "SO JAO — 6-7 ghante", sub: "Neend = memory save. Subah sirf 20 min revision.", mins: "💤", nav: { tab: "tricks" } },
+  const plan: { t: string; d: string; nav: Nav; tag: string }[] = [
+    {
+      t: !started ? "1-mark answers padho" : due > 0 ? `${Math.min(due, 12)} due questions — recall` : "Naya section kholo",
+      d: !started ? "Pehle 1-mark ke 10 answers padho — 10 minute mein ho jayenge." : "Bina dekhe answer bolo, phir model answer se milaao.",
+      nav: due > 0 ? { tab: "ct2", ct2: { queue: true } } : { tab: "ct2", ct2: { marks: nextSection } },
+      tag: "25 min",
+    },
+    {
+      t: "Do answer likh ke check karo",
+      d: "Keyword coverage se pata chalega kya chhoot raha hai.",
+      nav: { tab: "ct2", ct2: { marks: 4 } },
+      tag: "15 min",
+    },
+    {
+      t: cardsDue > 0 ? `${Math.min(cardsDue, 25)} flashcards revise` : "Cheat sheet ek baar padho",
+      d: cardsDue > 0 ? "Spaced repetition — jo bhool gaye wo pehle aayenge." : "Sone se pehle sirf table aur formulas.",
+      nav: cardsDue > 0 ? { tab: "cards" } : { tab: "tricks" },
+      tag: "10 min",
+    },
   ];
 
-  const unitStats = ([1, 2, 3, 4] as Unit[]).map((u) => {
-    const list = topics.filter((t) => t.unit === u);
-    const d = list.filter((t) => s.done[t.id]).length;
-    return { u, d, n: list.length, pct: (d / list.length) * 100 };
-  });
-
   return (
-    <div className="fade-up space-y-5">
-      {/* Hero */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-5 shadow-2xl shadow-indigo-900/40 sm:p-7">
-        <div className="absolute -right-10 -top-10 text-[10rem] opacity-10">🎓</div>
-        <div className="relative grid gap-5 sm:grid-cols-[1fr_auto] sm:items-center">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-white/70">BCA Sem-1 · Rungta University</p>
-            <h1 className="mt-1 text-2xl font-extrabold leading-tight sm:text-4xl">HTML · CSS · JavaScript — Yaad Kar Lo! 🚀</h1>
-            <p className="mt-2 text-sm text-white/85">{MOTIVATION[Math.floor(now / 60000) % MOTIVATION.length]}</p>
-
-            <div className="mt-4 inline-block rounded-2xl bg-black/25 px-4 py-3">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-white/70">⏳ Exam mein bacha hai</div>
-              {diff > 0 ? (
-                <div className="font-mono text-3xl font-extrabold tabular-nums sm:text-4xl">
-                  {pad(hh)}:{pad(mm)}:{pad(ss)}
-                </div>
-              ) : (
-                <div className="text-xl font-extrabold">All the best! 🍀</div>
-              )}
-              <button onClick={() => setEditing((v) => !v)} className="mt-1 text-[11px] text-white/70 underline">
-                exam ka time badlo
-              </button>
-              {editing && (
-                <input
-                  type="datetime-local"
-                  value={toLocalInput(s.examAt)}
-                  onChange={(e) => e.target.value && setExam(new Date(e.target.value).getTime())}
-                  className="mt-2 block rounded-lg bg-black/40 px-2 py-1 text-xs"
-                />
-              )}
-            </div>
+    <div className="rise space-y-4">
+      {/* top */}
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <div className="eyebrow">
+            {greeting(new Date(now).getHours())} · {new Date(now).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "short" })}
           </div>
-          <div className="flex items-center gap-4 sm:flex-col">
-            <Ring value={ready} size={110} label={<span className="text-xl">{ready}%</span>} color="#fde047" />
-            <div className="text-center text-xs font-bold text-white/80">Exam Readiness</div>
-          </div>
+          <h1 className="mt-1 font-serif text-[27px] font-bold leading-tight tracking-tight sm:text-[34px]">
+            Aaj thoda <span className="mark">yaad</span> kar lein?
+          </h1>
+          <p className="mt-1 text-[13.5px] text-ink-soft">
+            {started
+              ? `CT-2 ke 60 questions mein se ${packed} pakke hain, ${due} abhi revise karne layak.`
+              : "CT-2 ke 60 solved questions taiyaar hain — pehle 1-mark section, phir 4 aur 10."}
+          </p>
         </div>
-      </div>
 
-      {/* XP */}
-      <Card>
-        <div className="flex items-center justify-between text-sm">
-          <b>{lvl.name}</b>
-          <span className="text-slate-400">
-            {s.xp} XP {lvl.next ? `· next level ${lvl.next} XP` : "· MAX 👑"}
-          </span>
-        </div>
-        <Bar className="mt-2" value={lvl.next ? ((s.xp - lvl.base) / (lvl.next - lvl.base)) * 100 : 100} color="from-amber-400 to-pink-500" />
-        <div className="mt-3 grid grid-cols-4 gap-2 text-center text-xs">
-          {[
-            ["🔥", s.days.length, "study din"],
-            ["🍅", s.pomodoros, "pomodoro"],
-            ["🃏", mastered, "cards pakke"],
-            ["🎯", `${s.quizBest}%`, "best quiz"],
-          ].map(([e, v, l]) => (
-            <div key={String(l)} className="rounded-xl bg-white/5 py-2">
-              <div className="text-lg font-extrabold">
-                {e} {v}
-              </div>
-              <div className="text-slate-400">{l}</div>
+        <div className="rounded-[12px] border border-rule bg-card px-3.5 py-2.5">
+          <div className="eyebrow">Exam in</div>
+          {diff > 0 ? (
+            <div className="font-mono text-[19px] font-bold tabular text-ink">
+              {days > 0 && <span>{days}d </span>}
+              {pad(hh)}:{pad(mm)}:{pad(ss)}
             </div>
-          ))}
-        </div>
-      </Card>
-
-      {/* Units */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {unitStats.map(({ u, d, n, pct }) => (
-          <button key={u} onClick={() => go({ tab: "learn" })} className="glass rounded-2xl p-4 text-left transition hover:-translate-y-1 hover:bg-white/10">
-            <div className="flex items-center justify-between">
-              <Ring value={pct} size={54} label={`${d}/${n}`} color={u === 1 ? "#fb923c" : u === 2 ? "#fbbf24" : u === 3 ? "#38bdf8" : "#facc15"} />
-            </div>
-            <div className={cn("mt-2 text-sm font-bold", UNIT_META[u].color)}>{UNIT_META[u].name}</div>
+          ) : (
+            <div className="font-serif text-[16px] font-bold">All the best</div>
+          )}
+          <button onClick={() => setEditing((v) => !v)} className="text-[10.5px] text-ink-faint underline decoration-dotted">
+            time badlo
           </button>
-        ))}
+          {editing && (
+            <input
+              type="datetime-local"
+              value={toLocalInput(s.examAt)}
+              onChange={(e) => e.target.value && setExam(new Date(e.target.value).getTime())}
+              className="mt-1.5 block w-full rounded border border-rule bg-[#fdfaf2] px-1.5 py-1 text-[11px]"
+            />
+          )}
+        </div>
       </div>
 
-      {/* Hot topics */}
-      <Card>
-        <h3 className="font-extrabold">🔥 Pehle ye padho — syllabus mein highlighted ({hotLeft.length} baaki)</h3>
-        <p className="mb-3 text-xs text-slate-400">Tumhare syllabus mein ye yellow-highlight hain, matlab exam mein sabse zyada aane ke chance.</p>
-        <div className="flex flex-wrap gap-2">
-          {hotLeft.length === 0 && <span className="text-sm text-emerald-300">Wah! Saare highlighted topics complete ✅</span>}
-          {hotLeft.map((t) => (
-            <button key={t.id} onClick={() => go({ tab: "learn", topicId: t.id })} className="rounded-full bg-orange-500/15 px-3 py-1.5 text-xs font-semibold text-orange-200 hover:bg-orange-500/30">
-              {t.emoji} {t.title.split(":")[0].split("&")[0].trim()}
+      {/* primary */}
+      <div className="card overflow-hidden">
+        <div className="grid sm:grid-cols-[1.4fr_1fr]">
+          <div className="p-4 sm:p-5">
+            <div className="eyebrow">Sabse pehle</div>
+            <h2 className="mt-1 font-serif text-[21px] font-bold leading-tight">
+              {!started ? "Pehle 1-mark section kholo" : due > 0 ? "Revision queue shuru karo" : "Sab due clear hai — naya section kholo"}
+            </h2>
+            <p className="mt-1.5 max-w-md text-[13px] leading-relaxed text-ink-soft">
+              Active recall: pehle khud answer socho, phir model answer kholo. Padhne se zyada faayda khud ko test karne mein hai.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                onClick={() => go({ tab: "ct2", ct2: !started ? { marks: 1 } : due > 0 ? { queue: true } : { marks: nextSection } })}
+                className="rounded-[10px] bg-ink px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-[#2a3548] active:scale-[0.99]"
+              >
+                {!started ? "1-mark questions se shuru karo" : due > 0 ? `Revision shuru karo (${due})` : "Question bank kholo"} →
+              </button>
+              <button
+                onClick={() => go({ tab: "ct2" })}
+                className="rounded-[10px] border border-rule-strong bg-card px-3.5 py-2.5 text-[13px] font-semibold text-ink-soft hover:bg-[#fbf7ee]"
+              >
+                Poore 60 questions
+              </button>
+            </div>
+          </div>
+          <div className="border-t border-rule bg-[#fbf7ee] p-4 sm:border-l sm:border-t-0">
+            <div className="eyebrow">Section wise</div>
+            <div className="mt-2 space-y-2.5">
+              {([1, 4, 10] as const).map((m) => {
+                const list = inSection(m);
+                const d = packedCount(s, list);
+                return (
+                  <button key={m} onClick={() => go({ tab: "ct2", ct2: { marks: m } })} className="block w-full text-left">
+                    <div className="flex items-baseline justify-between text-[12px]">
+                      <span className="font-semibold">
+                        {m} mark <span className="font-normal text-ink-faint">({list.length})</span>
+                      </span>
+                      <span className="font-mono text-[11px] text-ink-faint tabular">{d}/{list.length}</span>
+                    </div>
+                    <Bar value={(d / list.length) * 100} className="mt-1" color={m === 1 ? "var(--color-pen)" : m === 4 ? "#0f766e" : "#b45309"} />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* plan */}
+      <div className="card p-4 sm:p-5">
+        <div className="mb-3 flex items-baseline justify-between">
+          <h2 className="font-serif text-[18px] font-bold">Aaj ka plan</h2>
+          <span className="text-[11.5px] text-ink-faint">~50 min · Pomodoro use karo</span>
+        </div>
+        <div className="divide-y divide-rule">
+          {plan.map((p, i) => (
+            <button key={i} onClick={() => go(p.nav)} className="flex w-full items-start gap-3 py-2.5 text-left group">
+              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-rule-strong text-[10.5px] font-bold text-ink-faint">
+                {i + 1}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[13.5px] font-semibold leading-snug group-hover:underline">{p.t}</span>
+                <span className="mt-0.5 block text-[12px] leading-snug text-ink-soft">{p.d}</span>
+              </span>
+              <span className="mt-0.5 shrink-0 rounded-full bg-[#f3ecdd] px-2 py-0.5 text-[10.5px] text-ink-soft">{p.tag}</span>
             </button>
           ))}
         </div>
-      </Card>
+      </div>
 
-      {/* Quick actions */}
+      {/* quick links */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {[
-          { e: "🃏", t: "Flashcards", s: `${dueNow} due`, n: "cards" as const, c: "from-indigo-500 to-violet-500" },
-          { e: "🎯", t: "Quiz", s: `${quiz.length} questions`, n: "quiz" as const, c: "from-fuchsia-500 to-pink-500" },
-          { e: "✍️", t: "Likh ke Yaad Karo", s: "keyword check", n: "write" as const, c: "from-emerald-500 to-teal-500" },
-          { e: "🧪", t: "Lab", s: "karke seekho", n: "lab" as const, c: "from-amber-500 to-orange-500" },
+          { t: "Padho", d: `${topics.filter((x) => s.done[x.id]).length}/${topics.length} topics`, nav: { tab: "learn" as const } },
+          { t: "Flashcards", d: `${cardsDue} due · ${mastered} pakke`, nav: { tab: "cards" as const } },
+          { t: "Quiz", d: `best ${s.quizBest}% · ${quiz.length} Qs`, nav: { tab: "quiz" as const } },
+          { t: "Lab", d: "haath se try karo", nav: { tab: "lab" as const } },
         ].map((a) => (
-          <button key={a.t} onClick={() => go({ tab: a.n })} className={cn("rounded-2xl bg-gradient-to-br p-4 text-left shadow-lg transition hover:-translate-y-1 active:scale-95", a.c)}>
-            <div className="text-3xl">{a.e}</div>
-            <div className="mt-1 font-extrabold">{a.t}</div>
-            <div className="text-xs text-white/80">{a.s}</div>
+          <button key={a.t} onClick={() => go(a.nav)} className="card p-3.5 text-left transition hover:-translate-y-0.5 hover:bg-[#fbf7ee]">
+            <div className="font-serif text-[15px] font-bold">{a.t}</div>
+            <div className="mt-0.5 text-[11.5px] text-ink-faint">{a.d}</div>
           </button>
         ))}
       </div>
 
-      {/* Battle plan */}
-      <Card>
-        <h3 className="font-extrabold">🗓️ Aaj raat ka Battle Plan</h3>
-        <p className="mb-3 text-xs text-slate-400">Har step ke baad tick karo. Beech mein 5 min break (Pomodoro 🍅 upar header mein hai).</p>
-        <div className="space-y-2">
-          {PLAN.map((p, i) => (
-            <div key={i} className={cn("flex items-center gap-3 rounded-xl p-3 transition", plan[i] ? "bg-emerald-500/10" : "bg-white/[0.04]")}>
-              <button
-                onClick={() => setPlan((o) => ({ ...o, [i]: !o[i] }))}
-                className={cn("flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold", plan[i] ? "border-emerald-400 bg-emerald-500 text-white" : "border-white/30")}
-              >
-                {plan[i] ? "✓" : ""}
-              </button>
-              <button onClick={() => go(p.nav)} className="min-w-0 flex-1 text-left">
-                <div className={cn("text-sm font-bold", plan[i] && "line-through opacity-60")}>
-                  {p.emoji} {p.t}
-                </div>
-                <div className="truncate text-xs text-slate-400">{p.sub}</div>
-              </button>
-              <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px]">{p.mins}</span>
-            </div>
-          ))}
-        </div>
-      </Card>
+      {/* stats */}
+      <div className="card grid grid-cols-2 divide-rule sm:grid-cols-4 sm:divide-x">
+        {[
+          [s.days.length, "study din"],
+          [s.pomodoros, "pomodoro"],
+          [`${s.xp}`, "XP"],
+          [`${lvl.name}`, "level"],
+        ].map(([v, l], i) => (
+          <div key={String(l)} className={cn("px-4 py-3 text-center", i < 2 && "border-b border-rule sm:border-b-0")}>
+            <div className="font-serif text-[20px] font-bold tabular">{v}</div>
+            <div className="text-[11px] text-ink-faint">{l}</div>
+          </div>
+        ))}
+      </div>
 
-      <div className="text-center">
+      <div className="pb-2 text-center">
         <button
           onClick={() => confirm("Saara progress delete ho jayega. Pakka?") && resetAll()}
-          className="text-[11px] text-slate-600 hover:text-slate-400"
+          className="text-[11px] text-ink-faint underline decoration-dotted hover:text-ink-soft"
         >
           progress reset karo
         </button>

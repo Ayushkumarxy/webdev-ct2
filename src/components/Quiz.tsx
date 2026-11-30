@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { quiz, topicById, UNIT_META, type QuizQ, type Unit } from "../data";
+import { quiz, topicById, type QuizQ, type Unit } from "../data";
 import { recordQuiz, useStore } from "../store";
 import { Bar, Card } from "./ui";
 import type { Nav } from "./ui";
@@ -50,6 +50,7 @@ export default function Quiz({ topicId, go }: { topicId?: string; go: (n: Nav) =
     setAnswers([]);
     setSecs(0);
     setStreak(0);
+    window.scrollTo({ top: 0 });
   };
 
   const choose = (idx: number) => {
@@ -68,55 +69,55 @@ export default function Quiz({ topicId, go }: { topicId?: string; go: (n: Nav) =
   if (!qs) {
     const wrongQs = quiz.filter((q) => s.wrong.includes(q.id));
     return (
-      <div className="fade-up mx-auto max-w-2xl">
-        <h2 className="text-2xl font-extrabold">🎯 Quiz · Khud ko test karo</h2>
-        <p className="mb-4 text-sm text-slate-400">
-          Testing effect: padhne se zyada faayda khud ko test karne mein hai. Galti karna = seekhna. Mixed quiz (interleaving) exam jaisa dimaag train karta hai.
+      <div className="rise">
+        <div className="eyebrow">Khud ko test karo</div>
+        <h2 className="font-serif text-[26px] font-bold leading-tight">Quiz</h2>
+        <p className="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-ink-soft">
+          Testing effect: padhne se zyada faayda khud ko test karne mein hai. Galti karna hi seekhna hai — isliye yahan negative marking nahi hai.
         </p>
-        <div className="grid gap-3">
+
+        <div className="mt-4 space-y-2.5">
           {topicId && (
             <Opt
-              emoji="📌"
-              title={`Is topic ka quiz: ${topicById(topicId).title}`}
+              title={`Is topic ka quiz — ${topicById(topicId).title}`}
               sub={`${quiz.filter((q) => q.t === topicId).length} questions`}
-              onClick={() => begin(shuffle(quiz.filter((q) => q.t === topicId)), "Topic Quiz")}
+              onClick={() => begin(shuffle(quiz.filter((q) => q.t === topicId)), "Topic quiz")}
               disabled={!quiz.some((q) => q.t === topicId)}
             />
           )}
-          <Opt emoji="🔀" title="Mixed Quiz (10 questions)" sub="Sab units ka mix — real exam jaisa" onClick={() => begin(shuffle(quiz).slice(0, 10), "Mixed 10")} />
-          <Opt emoji="🔥" title="Marathon (sab questions)" sub={`${quiz.length} questions — full revision`} onClick={() => begin(shuffle(quiz), "Marathon")} />
+          <Opt title="Mixed quiz — 10 questions" sub="Sab units ka mix, real exam jaisa" onClick={() => begin(shuffle(quiz).slice(0, 10), "Mixed 10")} />
+          <Opt title={`Marathon — poore ${quiz.length} questions`} sub="Poora revision, ek baithak mein" onClick={() => begin(shuffle(quiz), "Marathon")} />
           <Opt
-            emoji="🩹"
-            title="Meri Galtiyan (weak questions)"
-            sub={wrongQs.length ? `${wrongQs.length} questions jo pehle galat hue` : "Abhi koi galti nahi — pehle quiz do!"}
-            onClick={() => begin(shuffle(wrongQs), "Weak Spots")}
+            title="Meri galtiyan"
+            sub={wrongQs.length ? `${wrongQs.length} questions jo pehle galat hue` : "Abhi koi galti nahi — pehle quiz do"}
+            onClick={() => begin(shuffle(wrongQs), "Weak spots")}
             disabled={!wrongQs.length}
           />
-          <div className="grid grid-cols-2 gap-3">
+
+          <div className="grid grid-cols-2 gap-2.5">
             {([1, 2, 3, 4] as Unit[]).map((u) => {
               const list = quiz.filter((q) => topicById(q.t).unit === u);
               return (
-                <button key={u} onClick={() => begin(shuffle(list), UNIT_META[u].short)} className="glass rounded-2xl p-3 text-left hover:bg-white/10">
-                  <div className={cn("text-sm font-bold", UNIT_META[u].color)}>{UNIT_META[u].short} Quiz</div>
-                  <div className="text-xs text-slate-400">{list.length} questions</div>
+                <button key={u} onClick={() => begin(shuffle(list), `Unit ${u}`)} className="card p-3 text-left hover:bg-[#fbf7ee]">
+                  <div className="text-[13px] font-semibold">Unit {u}</div>
+                  <div className="text-[11.5px] text-ink-faint">{list.length} questions</div>
                 </button>
               );
             })}
           </div>
         </div>
-        <Card className="mt-4 flex justify-around text-center text-sm">
-          <div>
-            <div className="text-2xl font-extrabold text-amber-300">{s.quizBest}%</div>
-            <div className="text-xs text-slate-400">Best score</div>
-          </div>
-          <div>
-            <div className="text-2xl font-extrabold text-sky-300">{s.quizAttempts}</div>
-            <div className="text-xs text-slate-400">Attempts</div>
-          </div>
-          <div>
-            <div className="text-2xl font-extrabold text-rose-300">{s.wrong.length}</div>
-            <div className="text-xs text-slate-400">Weak Qs</div>
-          </div>
+
+        <Card className="mt-4 grid grid-cols-3 divide-x divide-rule p-0 text-center">
+          {[
+            [`${s.quizBest}%`, "best score"],
+            [s.quizAttempts, "attempts"],
+            [s.wrong.length, "weak questions"],
+          ].map(([v, l]) => (
+            <div key={String(l)} className="px-2 py-3">
+              <div className="font-serif text-[19px] font-bold tabular">{v}</div>
+              <div className="text-[11px] text-ink-faint">{l}</div>
+            </div>
+          ))}
         </Card>
       </div>
     );
@@ -127,52 +128,51 @@ export default function Quiz({ topicId, go }: { topicId?: string; go: (n: Nav) =
     const pct = Math.round((score / qs.length) * 100);
     const weak = Array.from(new Set(answers.filter((a) => !a.ok).map((a) => a.q.t)));
     return (
-      <div className="fade-up mx-auto max-w-2xl text-center">
-        <Card className="py-8">
-          <div className="text-6xl">{pct >= 80 ? "🏆" : pct >= 50 ? "👍" : "📖"}</div>
-          <h2 className="mt-2 text-3xl font-extrabold">
-            {score}/{qs.length} · {pct}%
-          </h2>
-          <p className="mt-1 text-slate-300">
-            {pct >= 80 ? "Zabardast! Exam mein toppers wali baat!" : pct >= 50 ? "Achha hai! Weak topics ek baar aur padho." : "Koi baat nahi, galtiyan hi sabse badhiya teacher hain. Topics dobara padho."}
+      <div className="rise">
+        <Card className="text-center">
+          <div className="eyebrow">{label}</div>
+          <div className="mt-1 font-serif text-[40px] font-bold leading-none tabular">
+            {score}<span className="text-ink-faint">/{qs.length}</span>
+          </div>
+          <p className="mt-2 text-[13.5px] text-ink-soft">
+            {pct >= 80 ? "Zabardast — exam mein toppers wali baat." : pct >= 50 ? "Achha hai. Ab weak topics ek baar aur dekh lo." : "Koi baat nahi — galtiyan hi best teacher hain. Neeche dekho kahan atka."}
           </p>
-          <p className="mt-1 text-xs text-slate-500">
-            {label} · {Math.floor(secs / 60)}m {secs % 60}s · +{score * 5} XP
+          <p className="mt-1 font-mono text-[11.5px] text-ink-faint">
+            {pct}% · {Math.floor(secs / 60)}m {secs % 60}s · +{score * 5} XP
           </p>
         </Card>
 
         {weak.length > 0 && (
-          <Card className="mt-4 text-left">
-            <h3 className="mb-2 font-bold">📌 In topics ko dobara padho:</h3>
-            <div className="space-y-2">
+          <Card className="mt-4">
+            <h3 className="font-serif text-[16px] font-bold">Inhe dobara padho</h3>
+            <div className="mt-2 divide-y divide-rule">
               {weak.map((w) => (
-                <button key={w} onClick={() => go({ tab: "learn", topicId: w })} className="flex w-full items-center justify-between rounded-xl bg-white/5 px-3 py-2 text-sm hover:bg-white/10">
-                  <span>
-                    {topicById(w).emoji} {topicById(w).title}
-                  </span>
-                  <span className="text-indigo-300">Padho →</span>
+                <button key={w} onClick={() => go({ tab: "learn", topicId: w })} className="flex w-full items-center justify-between gap-3 py-2 text-left text-[13px] hover:text-pen">
+                  <span>{topicById(w).title}</span>
+                  <span className="shrink-0 text-ink-faint">→</span>
                 </button>
               ))}
             </div>
           </Card>
         )}
 
-        <Card className="mt-4 text-left">
-          <h3 className="mb-2 font-bold">Review</h3>
-          <div className="space-y-2">
+        <Card className="mt-4">
+          <h3 className="font-serif text-[16px] font-bold">Review</h3>
+          <div className="mt-2 space-y-2">
             {answers.map((a, idx) => (
-              <div key={idx} className={cn("rounded-xl p-3 text-sm", a.ok ? "bg-emerald-500/10" : "bg-rose-500/10")}>
-                <div className="font-semibold">
-                  {a.ok ? "✅" : "❌"} {a.q.q}
+              <div key={idx} className={cn("rounded-[10px] border p-2.5 text-[12.5px]", a.ok ? "border-[#cfe3d8] bg-[#f2f9f5]" : "border-[#eccfcc] bg-[#fdf3f2]")}>
+                <div className="font-medium">
+                  {a.ok ? "✓" : "✗"} {a.q.q}
                 </div>
-                {!a.ok && <div className="mt-1 text-xs text-emerald-300">Sahi: {a.q.options[a.q.answer]}</div>}
-                <div className="mt-0.5 text-xs text-slate-400">{a.q.why}</div>
+                {!a.ok && <div className="mt-1 text-[12px] text-leaf">Sahi: {a.q.options[a.q.answer]}</div>}
+                <div className="mt-0.5 text-[11.5px] text-ink-soft">{a.q.why}</div>
               </div>
             ))}
           </div>
         </Card>
-        <button onClick={() => setQs(null)} className="mt-4 rounded-xl bg-indigo-500 px-6 py-3 font-bold hover:bg-indigo-400">
-          🔁 Naya Quiz
+
+        <button onClick={() => setQs(null)} className="mt-4 w-full rounded-[10px] bg-ink py-2.5 text-[13.5px] font-semibold text-white hover:bg-[#2a3548]">
+          Naya quiz
         </button>
       </div>
     );
@@ -180,20 +180,21 @@ export default function Quiz({ topicId, go }: { topicId?: string; go: (n: Nav) =
 
   const q = qs[i];
   return (
-    <div className="fade-up mx-auto max-w-2xl">
-      <div className="mb-2 flex items-center justify-between text-xs text-slate-400">
+    <div className="rise">
+      <div className="mb-2 flex items-center justify-between text-[11.5px] text-ink-faint">
         <span>
           {label} · Q{i + 1}/{qs.length}
         </span>
-        <span>
-          🔥 Streak {streak} · ⏱ {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, "0")}
+        <span className="font-mono tabular">
+          {streak > 1 ? `streak ${streak} · ` : ""}
+          {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, "0")}
         </span>
       </div>
       <Bar value={(i / qs.length) * 100} className="mb-4" />
       <Card key={q.id} className="pop">
-        <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-indigo-300">{topicById(q.t).title}</div>
-        <h3 className="text-lg font-bold leading-snug">{q.q}</h3>
-        <div className="mt-4 grid gap-2.5">
+        <div className="eyebrow">{topicById(q.t).title.split(":")[0]}</div>
+        <h3 className="mt-1.5 font-serif text-[18px] font-bold leading-snug">{q.q}</h3>
+        <div className="mt-4 grid gap-2">
           {q.options.map((o, idx) => {
             const isAns = idx === q.answer;
             const isPick = idx === picked;
@@ -203,42 +204,44 @@ export default function Quiz({ topicId, go }: { topicId?: string; go: (n: Nav) =
                 onClick={() => choose(idx)}
                 disabled={picked !== null}
                 className={cn(
-                  "flex items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm font-medium transition",
-                  picked === null && "border-white/10 bg-white/5 hover:border-indigo-400 hover:bg-indigo-500/10 active:scale-[0.99]",
-                  picked !== null && isAns && "border-emerald-400 bg-emerald-500/20 text-emerald-100",
-                  picked !== null && isPick && !isAns && "shake border-rose-400 bg-rose-500/20 text-rose-100",
-                  picked !== null && !isAns && !isPick && "border-white/5 opacity-50"
+                  "flex items-center gap-3 rounded-[10px] border px-3 py-2.5 text-left text-[13.5px] transition",
+                  picked === null && "border-rule bg-[#fdfaf2] hover:border-rule-strong hover:bg-[#fbf7ee] active:scale-[0.995]",
+                  picked !== null && isAns && "border-[#9ecfb8] bg-[#eef8f2] text-ink",
+                  picked !== null && isPick && !isAns && "shake border-[#e0b1ab] bg-[#fdf1ef] text-ink",
+                  picked !== null && !isAns && !isPick && "border-rule opacity-55"
                 )}
               >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-bold">{"ABCD"[idx]}</span>
-                <span className="font-mono text-[13px]">{o}</span>
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-black/10 bg-white/60 font-mono text-[11px] font-bold">
+                  {"ABCD"[idx]}
+                </span>
+                <span className="font-mono text-[12.5px]">{o}</span>
               </button>
             );
           })}
         </div>
         {picked !== null && (
-          <div className="pop mt-4 rounded-xl bg-white/5 p-3 text-sm">
-            <b>{picked === q.answer ? "✅ Sahi!" : "❌ Galat."}</b> <span className="text-slate-300">{q.why}</span>
+          <div className="pop mt-3 rounded-[10px] bg-[#f7f2e6] p-3 text-[12.5px] leading-relaxed">
+            <b>{picked === q.answer ? "Sahi." : "Galat."}</b> <span className="text-ink-soft">{q.why}</span>
           </div>
         )}
       </Card>
       {picked !== null && (
-        <button onClick={next} className="mt-4 w-full rounded-2xl bg-gradient-to-r from-indigo-500 to-fuchsia-500 py-3.5 font-extrabold shadow-lg active:scale-[0.98]">
-          {i + 1 === qs.length ? "Result dekho 🏁" : "Agla →"}
+        <button onClick={next} className="mt-4 w-full rounded-[10px] bg-ink py-2.5 text-[13.5px] font-semibold text-white hover:bg-[#2a3548] active:scale-[0.99]">
+          {i + 1 === qs.length ? "Result dekho" : "Agla →"}
         </button>
       )}
     </div>
   );
 }
 
-function Opt({ emoji, title, sub, onClick, disabled }: { emoji: string; title: string; sub: string; onClick: () => void; disabled?: boolean }) {
+function Opt({ title, sub, onClick, disabled }: { title: string; sub: string; onClick: () => void; disabled?: boolean }) {
   return (
-    <button onClick={onClick} disabled={disabled} className="glass flex items-center gap-4 rounded-2xl p-4 text-left transition hover:-translate-y-0.5 hover:bg-white/10 disabled:opacity-40">
-      <span className="text-3xl">{emoji}</span>
+    <button onClick={onClick} disabled={disabled} className="card flex w-full items-center justify-between gap-3 p-3.5 text-left transition hover:bg-[#fbf7ee] disabled:opacity-45">
       <span>
-        <span className="block font-bold">{title}</span>
-        <span className="text-xs text-slate-400">{sub}</span>
+        <span className="block text-[13.5px] font-semibold">{title}</span>
+        <span className="text-[11.5px] text-ink-faint">{sub}</span>
       </span>
+      <span className="text-ink-faint">→</span>
     </button>
   );
 }

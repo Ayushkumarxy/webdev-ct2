@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { topics, topicById, UNIT_META, flashcards, quiz, type Unit } from "../data";
 import { toggleDone, useStore } from "../store";
-import { Card, CodeBlock, Pill } from "./ui";
+import { Card, CodeBlock } from "./ui";
 import type { Nav } from "./ui";
 import { cn } from "../utils/cn";
 
@@ -18,64 +18,58 @@ function TopicList({ go }: { go: (n: Nav) => void }) {
   const doneCount = topics.filter((t) => s.done[t.id]).length;
 
   return (
-    <div className="fade-up">
-      <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 className="text-2xl font-extrabold">📚 Padho — Topic by Topic</h2>
-          <p className="text-sm text-slate-400">
-            {doneCount}/{topics.length} topics complete · 🔥 = tumhare syllabus mein highlighted (exam mein pakka aayega)
-          </p>
-        </div>
-        <button
-          onClick={() => setHotOnly((v) => !v)}
-          className={cn(
-            "rounded-full border px-3 py-1.5 text-xs font-bold transition",
-            hotOnly ? "border-orange-400 bg-orange-500/20 text-orange-200" : "border-white/15 text-slate-300 hover:bg-white/5"
-          )}
-        >
-          🔥 Sirf Highlighted
-        </button>
+    <div className="rise">
+      <div className="eyebrow">Syllabus, topic by topic</div>
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <h2 className="font-serif text-[26px] font-bold leading-tight">Padho</h2>
+        <span className="text-[12px] text-ink-faint">
+          {doneCount}/{topics.length} topics padhe
+        </span>
       </div>
+      <p className="mt-1.5 max-w-xl text-[13.5px] leading-relaxed text-ink-soft">
+        Har topic 5–7 points mein — pehle samjho, code dekho, trick yaad karo, phir exam wala answer. Question bank alag tab mein hai.
+      </p>
 
-      <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
+      <div className="mt-4 flex flex-wrap gap-1.5">
         {([0, 1, 2, 3, 4] as const).map((u) => (
           <button
             key={u}
             onClick={() => setUnit(u)}
             className={cn(
-              "whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-bold transition",
-              unit === u ? "bg-indigo-500 text-white shadow-lg shadow-indigo-500/30" : "bg-white/5 text-slate-300 hover:bg-white/10"
+              "rounded-full border px-2.5 py-1 text-[11.5px] font-semibold transition",
+              unit === u ? "border-ink bg-ink text-white" : "border-rule bg-card text-ink-soft hover:bg-[#fbf7ee]"
             )}
           >
             {u === 0 ? "Sab" : UNIT_META[u].short}
           </button>
         ))}
+        <button
+          onClick={() => setHotOnly((v) => !v)}
+          className={cn(
+            "rounded-full border px-2.5 py-1 text-[11.5px] font-semibold transition",
+            hotOnly ? "border-[#e0b1ab] bg-[#fdf1ef] text-stamp" : "border-rule bg-card text-ink-soft hover:bg-[#fbf7ee]"
+          )}
+        >
+          Sirf highlighted
+        </button>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
         {list.map((t) => {
           const m = UNIT_META[t.unit];
           const w = s.writer[t.id];
           return (
-            <button
-              key={t.id}
-              onClick={() => go({ tab: "learn", topicId: t.id })}
-              className="glass group relative rounded-2xl p-4 text-left transition hover:-translate-y-1 hover:bg-white/10"
-            >
-              <div className={cn("absolute inset-x-0 top-0 h-1 rounded-t-2xl bg-gradient-to-r", m.grad)} />
-              <div className="flex items-start justify-between">
-                <span className="text-3xl">{t.emoji}</span>
-                <div className="flex gap-1">
-                  {t.hot && <Pill className="bg-orange-500/20 text-orange-300">🔥 HOT</Pill>}
-                  {s.done[t.id] && <Pill className="bg-emerald-500/20 text-emerald-300">✓ Done</Pill>}
-                </div>
+            <button key={t.id} onClick={() => go({ tab: "learn", topicId: t.id })} className="card group p-3.5 text-left transition hover:-translate-y-0.5 hover:bg-[#fbf7ee]">
+              <div className="flex items-center justify-between text-[10.5px] font-semibold uppercase tracking-wider text-ink-faint">
+                <span>{m.short}</span>
+                <span className="flex items-center gap-1.5">
+                  {t.hot && <span className="rounded bg-[#fdf1ef] px-1.5 py-0.5 normal-case text-stamp">highlighted</span>}
+                  {s.done[t.id] && <span className="rounded bg-[#eef8f2] px-1.5 py-0.5 normal-case text-leaf">done</span>}
+                </span>
               </div>
-              <h3 className="mt-2 font-bold leading-snug">{t.title}</h3>
-              <p className="mt-1 line-clamp-2 text-xs text-slate-400">{t.hook}</p>
-              <div className="mt-3 flex items-center justify-between text-[11px]">
-                <span className={m.color}>{m.short}</span>
-                {w !== undefined && <span className="text-slate-400">✍️ {w}%</span>}
-              </div>
+              <h3 className="mt-1.5 font-serif text-[15.5px] font-bold leading-snug">{t.title}</h3>
+              <p className="mt-1 line-clamp-2 text-[12px] leading-snug text-ink-soft">{t.hook}</p>
+              {w !== undefined && <div className="mt-2 text-[11px] text-ink-faint">likha: {w}%</div>}
             </button>
           );
         })}
@@ -106,142 +100,132 @@ function TopicDetail({ id, go }: { id: string; go: (n: Nav) => void }) {
   const quizCount = quiz.filter((q) => q.t === id).length;
 
   return (
-    <div className="fade-up mx-auto max-w-3xl">
-      <button onClick={() => go({ tab: "learn" })} className="mb-3 text-sm text-slate-400 hover:text-white">
+    <div className="rise">
+      <button onClick={() => go({ tab: "learn" })} className="mb-3 text-[12.5px] font-semibold text-ink-soft hover:text-ink">
         ← Saare topics
       </button>
 
-      <div className={cn("relative overflow-hidden rounded-3xl bg-gradient-to-br p-5 sm:p-6", m.grad)}>
-        <div className="absolute -right-6 -top-6 text-[8rem] opacity-20">{t.emoji}</div>
-        <div className="relative">
-          <div className="flex flex-wrap gap-2">
-            <Pill className="bg-black/30 text-white">{m.name}</Pill>
-            {t.hot && <Pill className="bg-white text-orange-600">🔥 Syllabus Highlighted</Pill>}
-          </div>
-          <h2 className="mt-3 text-2xl font-extrabold text-white sm:text-3xl">{t.title}</h2>
-          <p className="mt-2 text-white/90">💡 {t.hook}</p>
+      <div className="card card-rule p-4 sm:p-5">
+        <div className="flex flex-wrap items-center gap-2 text-[11px] text-ink-faint">
+          <span>{m.name}</span>
+          {t.hot && <span className="rounded bg-[#fdf1ef] px-1.5 py-0.5 font-semibold text-stamp">syllabus mein highlighted</span>}
         </div>
+        <h1 className="mt-1.5 font-serif text-[23px] font-bold leading-tight sm:text-[27px]">{t.title}</h1>
+        <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink-soft">{t.hook}</p>
       </div>
 
-      {/* Step 1 - Points */}
-      <Card className="mt-4">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <h3 className="font-bold">① Samjho (chunk by chunk)</h3>
+      <Card className="mt-3">
+        <div className="mb-2.5 flex items-center justify-between gap-2">
+          <h3 className="font-serif text-[16px] font-bold">1. Samjho</h3>
           <button
             onClick={() => {
               setRecall((v) => !v);
               setRevealed({});
             }}
             className={cn(
-              "rounded-full border px-3 py-1 text-xs font-bold",
-              recall ? "border-fuchsia-400 bg-fuchsia-500/20 text-fuchsia-200" : "border-white/15 text-slate-300"
+              "rounded-full border px-2.5 py-1 text-[11px] font-semibold transition",
+              recall ? "border-ink bg-ink text-white" : "border-rule bg-card text-ink-soft hover:bg-[#fbf7ee]"
             )}
           >
-            🧠 Recall Mode {recall ? "ON" : "OFF"}
+            Recall mode {recall ? "on" : "off"}
           </button>
         </div>
         {recall && (
-          <p className="mb-3 rounded-lg bg-fuchsia-500/10 p-2 text-xs text-fuchsia-200">
-            Pehle dimaag mein bolo ki is point mein kya hoga, phir tap karke check karo. (Active recall = sabse powerful yaad karne ka tareeka)
+          <p className="mb-2.5 rounded-[8px] bg-[#f7f2e6] p-2 text-[11.5px] text-ink-soft">
+            Pehle dimaag mein bolo ki is point mein kya hoga, phir tap karke check karo.
           </p>
         )}
-        <ol className="space-y-2.5">
+        <ol className="space-y-1.5">
           {t.points.map((p, i) => {
             const hidden = recall && !revealed[i];
             return (
               <li
                 key={i}
                 onClick={() => recall && setRevealed((r) => ({ ...r, [i]: true }))}
-                className={cn(
-                  "flex gap-3 rounded-xl bg-white/[0.03] p-3 text-sm leading-relaxed transition",
-                  recall && "cursor-pointer hover:bg-white/10"
-                )}
+                className={cn("flex gap-2.5 rounded-[9px] bg-[#fdfaf2] p-2.5 text-[13px] leading-relaxed", recall && "cursor-pointer hover:bg-[#f7f2e6]")}
               >
-                <span className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-xs font-bold text-white", m.grad)}>
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-rule-strong font-mono text-[10.5px] font-bold text-ink-soft">
                   {i + 1}
                 </span>
-                <span className={cn("transition", hidden && "select-none blur-md")}>{p}</span>
+                <span className={cn("transition", hidden && "select-none blur-[5px]")}>{p}</span>
               </li>
             );
           })}
         </ol>
       </Card>
 
-      {/* Step 2 - code */}
       {t.code && (
-        <Card className="mt-4">
-          <h3 className="mb-3 font-bold">② Code dekho (aur khud likh ke dekho)</h3>
+        <Card className="mt-3">
+          <h3 className="mb-2 font-serif text-[16px] font-bold">2. Code dekho</h3>
           <CodeBlock code={t.code.src} lang={t.code.lang} />
-          <button onClick={() => go({ tab: "lab" })} className="mt-3 text-xs font-bold text-indigo-300 hover:text-indigo-200">
-            🧪 Lab mein khud try karo →
+          <button onClick={() => go({ tab: "lab" })} className="mt-2.5 text-[12.5px] font-semibold text-pen hover:underline">
+            Lab mein khud chalao →
           </button>
         </Card>
       )}
 
-      {/* Step 3 - mnemonic */}
-      <div className="mt-4 rounded-2xl border border-amber-400/30 bg-gradient-to-br from-amber-500/15 to-pink-500/10 p-5">
-        <h3 className="mb-2 font-bold text-amber-200">③ 🧠 Yaad rakhne ki Trick</h3>
-        <div className="text-xs font-bold uppercase tracking-widest text-amber-300/80">{t.mnemonic.title}</div>
-        <p className="mt-1 text-lg font-extrabold leading-snug text-white sm:text-xl">“{t.mnemonic.line}”</p>
-        <p className="mt-2 text-sm text-amber-100/80">{t.mnemonic.decode}</p>
-        <p className="mt-3 text-xs text-amber-200/70">
-          Tip: is line ko 3 baar zor se bolo, aur dimaag mein uski funny picture banao. Jitna ajeeb picture, utna pakka yaad!
-        </p>
+      <div className="mt-3 rounded-[14px] border border-[#e6d3a3] bg-[#fdf7e6] p-4">
+        <h3 className="font-serif text-[16px] font-bold text-[#6b4a00]">3. Yaad rakhne ki trick</h3>
+        <div className="mt-1.5 text-[10.5px] font-bold uppercase tracking-[0.13em] text-[#8a6a1f]">{t.mnemonic.title}</div>
+        <p className="mt-1 font-serif text-[17px] font-bold leading-snug text-ink">“{t.mnemonic.line}”</p>
+        <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#6b5a30]">{t.mnemonic.decode}</p>
+        <p className="mt-2 text-[11.5px] text-[#8a6a1f]">Is line ko 3 baar bolo aur ek funny picture banao — jitni ajeeb picture, utna pakka yaad.</p>
       </div>
 
-      {/* Step 4 - exam answer */}
-      <Card className="mt-4">
-        <h3 className="mb-2 font-bold">④ Exam mein aise likho ✍️</h3>
-        <p className="text-sm font-semibold text-indigo-200">Q. {t.exam.q}</p>
+      <Card className="mt-3">
+        <h3 className="font-serif text-[16px] font-bold">4. Exam mein aise likho</h3>
+        <p className="mt-1.5 text-[13px] font-medium text-ink">{t.exam.q}</p>
         {!showExam ? (
-          <button onClick={() => setShowExam(true)} className="mt-3 w-full rounded-xl border border-dashed border-white/20 py-3 text-sm text-slate-300 hover:bg-white/5">
-            👀 Pehle dimaag mein answer socho, phir yahan tap karo
+          <button onClick={() => setShowExam(true)} className="mt-2.5 w-full rounded-[10px] border border-dashed border-rule-strong py-2.5 text-[12.5px] font-medium text-ink-soft hover:bg-[#fbf7ee]">
+            Pehle khud answer socho, phir yahan tap karo
           </button>
         ) : (
-          <ul className="pop mt-3 space-y-1.5 text-sm">
+          <ul className="pop mt-2.5 space-y-1.5 text-[13px]">
             {t.exam.answer.map((a, i) => (
-              <li key={i} className="flex gap-2">
-                <span className="text-emerald-400">✔</span>
+              <li key={i} className="flex gap-2 leading-relaxed">
+                <span className="text-leaf">✓</span>
                 <span>{a}</span>
               </li>
             ))}
           </ul>
         )}
+        <button onClick={() => go({ tab: "ct2" })} className="mt-2.5 text-[12px] font-semibold text-pen hover:underline">
+          CT-2 question bank mein poore model answers dekho →
+        </button>
       </Card>
 
-      {/* Actions */}
-      <div className="mt-4 grid gap-2 sm:grid-cols-3">
-        <button onClick={() => go({ tab: "cards", topicId: id })} className="glass rounded-xl p-3 text-sm font-semibold hover:bg-white/10">
-          🃏 Flashcards ({cardCount})
+      <div className="mt-3 grid gap-2 sm:grid-cols-3">
+        <button onClick={() => go({ tab: "cards", topicId: id })} className="card px-3 py-2.5 text-[12.5px] font-semibold hover:bg-[#fbf7ee]">
+          Flashcards ({cardCount})
         </button>
-        <button onClick={() => go({ tab: "write", topicId: id })} className="glass rounded-xl p-3 text-sm font-semibold hover:bg-white/10">
-          ✍️ Likh ke Check karo
+        <button onClick={() => go({ tab: "quiz", topicId: id })} className="card px-3 py-2.5 text-[12.5px] font-semibold hover:bg-[#fbf7ee]">
+          Quiz ({quizCount})
         </button>
-        <button onClick={() => go({ tab: "quiz", topicId: id })} className="glass rounded-xl p-3 text-sm font-semibold hover:bg-white/10">
-          🎯 Quiz ({quizCount})
+        <button onClick={() => go({ tab: "ct2" })} className="card px-3 py-2.5 text-[12.5px] font-semibold hover:bg-[#fbf7ee]">
+          Model answers
         </button>
       </div>
 
       <button
         onClick={() => toggleDone(id)}
         className={cn(
-          "mt-4 w-full rounded-2xl py-3.5 text-base font-extrabold transition active:scale-[0.98]",
-          s.done[id] ? "bg-emerald-500/20 text-emerald-300" : "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/20"
+          "mt-3 w-full rounded-[10px] py-3 text-[13.5px] font-semibold transition active:scale-[0.995]",
+          s.done[id] ? "border border-[#9ecfb8] bg-[#eef8f2] text-leaf" : "bg-ink text-white hover:bg-[#2a3548]"
         )}
       >
-        {s.done[id] ? "✅ Complete! (undo ke liye tap)" : "✅ Mujhe ye samajh aa gaya (+20 XP)"}
+        {s.done[id] ? "✓ Padh liya (undo ke liye tap)" : "Mujhe ye samajh aa gaya (+20 XP)"}
       </button>
 
-      <div className="mt-4 flex justify-between gap-2 text-sm">
+      <div className="mt-3 flex justify-between gap-2 text-[12.5px]">
         {prev ? (
-          <button onClick={() => go({ tab: "learn", topicId: prev.id })} className="glass max-w-[48%] truncate rounded-xl px-3 py-2 hover:bg-white/10">
+          <button onClick={() => go({ tab: "learn", topicId: prev.id })} className="card max-w-[48%] truncate px-3 py-2 text-ink-soft hover:bg-[#fbf7ee]">
             ← {prev.title}
           </button>
         ) : (
           <span />
         )}
         {next && (
-          <button onClick={() => go({ tab: "learn", topicId: next.id })} className="glass max-w-[48%] truncate rounded-xl px-3 py-2 hover:bg-white/10">
+          <button onClick={() => go({ tab: "learn", topicId: next.id })} className="card max-w-[48%] truncate px-3 py-2 text-ink-soft hover:bg-[#fbf7ee]">
             {next.title} →
           </button>
         )}

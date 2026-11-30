@@ -5,13 +5,22 @@ export interface CardState {
   due: number; // timestamp
 }
 
+/** progress on one question of the CT-2 question bank */
+export interface Ct2State {
+  box: number; // 0 = never opened, 1..5 = how well it is known
+  due: number; // next revision timestamp
+  seen: number; // how many times revised
+  writePct: number; // best keyword coverage in the writing mode
+}
+
 export interface AppState {
   done: Record<string, boolean>;
   cards: Record<string, CardState>;
+  ct2: Record<string, Ct2State>;
   wrong: string[]; // quiz ids answered wrong recently
   quizBest: number;
   quizAttempts: number;
-  writer: Record<string, number>; // topicId -> best % coverage
+  writer: Record<string, number>;
   xp: number;
   days: string[]; // study days (YYYY-MM-DD)
   examAt: number;
@@ -19,7 +28,7 @@ export interface AppState {
   minutes: number;
 }
 
-const KEY = "rungta-bca-yaad-v1";
+const KEY = "rungta-bca-yaad-v2";
 
 function defaultExam(): number {
   const d = new Date();
@@ -31,6 +40,7 @@ function defaultExam(): number {
 const initial: AppState = {
   done: {},
   cards: {},
+  ct2: {},
   wrong: [],
   quizBest: 0,
   quizAttempts: 0,
@@ -44,7 +54,7 @@ const initial: AppState = {
 
 function load(): AppState {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(KEY) ?? localStorage.getItem("rungta-bca-yaad-v1");
     if (raw) return { ...initial, ...JSON.parse(raw) };
   } catch {
     /* ignore */
@@ -77,27 +87,26 @@ export function useStore(): AppState {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-export function addXp(n: number) {
-  setState((s) => ({
+function touch(s: AppState, xp = 0): AppState {
+  return {
     ...s,
-    xp: s.xp + n,
+    xp: s.xp + xp,
     days: s.days.includes(today()) ? s.days : [...s.days, today()],
-  }));
+  };
+}
+
+export function addXp(n: number) {
+  setState((s) => touch(s, n));
 }
 
 export function toggleDone(id: string) {
   setState((s) => {
     const nowDone = !s.done[id];
-    return {
-      ...s,
-      done: { ...s.done, [id]: nowDone },
-      xp: s.xp + (nowDone ? 20 : 0),
-      days: s.days.includes(today()) ? s.days : [...s.days, today()],
-    };
+    return { ...touch(s, nowDone ? 20 : 0), done: { ...s.done, [id]: nowDone } };
   });
 }
 
-// Leitner intervals (minutes) – compressed for exam-tomorrow cramming
+// Leitner intervals (minutes) – compressed, because the exam is close.
 const INTERVALS = [0, 5, 30, 120, 480, 1440];
 
 export function gradeCard(id: string, correct: boolean) {
@@ -105,12 +114,38 @@ export function gradeCard(id: string, correct: boolean) {
     const cur = s.cards[id] ?? { box: 1, due: 0 };
     const box = correct ? Math.min(5, cur.box + 1) : 1;
     const due = Date.now() + INTERVALS[correct ? box : 1] * 60_000;
+    return { ...touch(s, correct ? 3 : 1), cards: { ...s.cards, [id]: { box, due } } };
+  });
+}
+
+/** CT-2 answer recall: 0 = blank, 1 = half, 2 = full */
+export function gradeCt2(id: string, level: 0 | 1 | 2) {
+  const MIN = 60_000;
+  setState((s) => {
+    const cur = s.ct2[id] ?? { box: 0, due: 0, seen: 0, writePct: 0 };
+    let box: number;
+    let wait: number;
+    if (level === 0) {
+      box = 1;
+      wait = 8 * MIN;
+    } else if (level === 1) {
+      box = Math.min(3, Math.max(2, cur.box + 1));
+      wait = 90 * MIN;
+    } else {
+      box = Math.min(5, Math.max(3, cur.box + 1));
+      wait = [0, 60, 240, 600, 1440, 4320][box] * MIN;
+    }
     return {
-      ...s,
-      cards: { ...s.cards, [id]: { box, due } },
-      xp: s.xp + (correct ? 3 : 1),
-      days: s.days.includes(today()) ? s.days : [...s.days, today()],
+      ...touch(s, level === 2 ? 10 : level === 1 ? 6 : 2),
+      ct2: { ...s.ct2, [id]: { ...cur, box, due: Date.now() + wait, seen: cur.seen + 1 } },
     };
+  });
+}
+
+export function recordCt2Write(id: string, pct: number) {
+  setState((s) => {
+    const cur = s.ct2[id] ?? { box: 0, due: 0, seen: 0, writePct: 0 };
+    return { ...touch(s, Math.round(pct / 8)), ct2: { ...s.ct2, [id]: { ...cur, writePct: Math.max(cur.writePct, pct) } } };
   });
 }
 
@@ -119,27 +154,23 @@ export function recordQuiz(score: number, total: number, wrongIds: string[], rig
     const pct = Math.round((score / total) * 100);
     const wrong = Array.from(new Set([...s.wrong.filter((w) => !rightIds.includes(w)), ...wrongIds]));
     return {
-      ...s,
+      ...touch(s, score * 5),
       quizBest: Math.max(s.quizBest, pct),
       quizAttempts: s.quizAttempts + 1,
       wrong,
-      xp: s.xp + score * 5,
-      days: s.days.includes(today()) ? s.days : [...s.days, today()],
     };
   });
 }
 
 export function recordWriter(topicId: string, pct: number) {
   setState((s) => ({
-    ...s,
+    ...touch(s, Math.round(pct / 5)),
     writer: { ...s.writer, [topicId]: Math.max(s.writer[topicId] ?? 0, pct) },
-    xp: s.xp + Math.round(pct / 5),
-    days: s.days.includes(today()) ? s.days : [...s.days, today()],
   }));
 }
 
 export function addPomodoro(mins: number) {
-  setState((s) => ({ ...s, pomodoros: s.pomodoros + 1, minutes: s.minutes + mins, xp: s.xp + 25 }));
+  setState((s) => ({ ...touch(s, 25), pomodoros: s.pomodoros + 1, minutes: s.minutes + mins }));
 }
 
 export function setExam(ts: number) {
@@ -151,12 +182,11 @@ export function resetAll() {
 }
 
 export function levelFor(xp: number) {
-  const levels = ["Beginner 🐣", "Learner 📘", "Coder 💻", "Pro 🔥", "Topper 👑"];
+  const levels = ["Beginner", "Learner", "Coder", "Pro", "Topper"];
   const thresholds = [0, 150, 400, 800, 1400];
   let i = 0;
   thresholds.forEach((t, idx) => {
     if (xp >= t) i = idx;
   });
-  const next = thresholds[i + 1];
-  return { name: levels[i], next, base: thresholds[i] };
+  return { name: levels[i], next: thresholds[i + 1], base: thresholds[i] };
 }

@@ -75,34 +75,40 @@ export default function Pomodoro() {
       <button
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold tabular-nums transition",
-          running ? (mode === "focus" ? "bg-rose-500/30 text-rose-100" : "bg-emerald-500/30 text-emerald-100") : "bg-white/10 hover:bg-white/20"
+          "flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11.5px] tabular transition",
+          running ? "border-[#e0b1ab] bg-[#fdf1ef] text-stamp" : "border-rule bg-card text-ink-soft hover:bg-[#fbf7ee]"
         )}
       >
-        🍅 {mm}:{ss}
+        <span className={cn("h-1.5 w-1.5 rounded-full", running ? "bg-stamp" : "bg-ink-faint")} />
+        {mm}:{ss}
       </button>
       {open && (
-        <div className="pop absolute right-0 top-11 z-50 w-64 rounded-2xl border border-white/10 bg-slate-900/95 p-4 shadow-2xl backdrop-blur">
-          <div className="mb-3 flex gap-2">
-            {(["focus", "break"] as const).map((m) => (
-              <button key={m} onClick={() => switchMode(m)} className={cn("flex-1 rounded-lg py-1.5 text-xs font-bold", mode === m ? "bg-indigo-500" : "bg-white/5")}>
-                {m === "focus" ? "Focus 25" : "Break 5"}
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
+          <div className="pop absolute right-0 top-9 z-50 w-60 rounded-[12px] border border-rule bg-card p-3.5 shadow-xl">
+            <div className="flex gap-1 rounded-[8px] bg-[#f3ede0] p-0.5">
+              {(["focus", "break"] as const).map((m) => (
+                <button
+                  key={m}
+                  onClick={() => switchMode(m)}
+                  className={cn("flex-1 rounded-[6px] py-1 text-[11px] font-semibold transition", mode === m ? "bg-card text-ink shadow-sm" : "text-ink-soft")}
+                >
+                  {m === "focus" ? "Focus 25" : "Break 5"}
+                </button>
+              ))}
+            </div>
+            <div className="mt-2 text-center font-mono text-[38px] font-bold leading-none tabular">{mm}:{ss}</div>
+            <div className="mt-3 flex gap-1.5">
+              <button onClick={toggle} className="flex-1 rounded-[8px] bg-ink py-1.5 text-[12px] font-semibold text-white hover:bg-[#2a3548]">
+                {running ? "Pause" : "Start"}
               </button>
-            ))}
+              <button onClick={reset} className="rounded-[8px] border border-rule px-2.5 text-[12px] text-ink-soft hover:bg-[#fbf7ee]">
+                Reset
+              </button>
+            </div>
+            <p className="mt-2.5 text-[11px] leading-relaxed text-ink-faint">25 min sirf padhai, phone door. Break mein pani piyo aur aankhein band karo.</p>
           </div>
-          <div className="text-center font-mono text-5xl font-extrabold tabular-nums">
-            {mm}:{ss}
-          </div>
-          <div className="mt-3 flex gap-2">
-            <button onClick={toggle} className="flex-1 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 py-2 text-sm font-extrabold">
-              {running ? "⏸ Pause" : "▶ Start"}
-            </button>
-            <button onClick={reset} className="rounded-xl bg-white/10 px-3 text-sm">
-              ↺
-            </button>
-          </div>
-          <p className="mt-3 text-[11px] text-slate-400">25 min sirf padhai, phone door. Break mein pani piyo aur aankhein band karo. 🧘</p>
-        </div>
+        </>
       )}
     </div>
   );
